@@ -6,7 +6,7 @@
     "kvm-intel"
     "hpwdt"
   ];
-  # not modules_disabled or lockdown: k8s loads modules on demand and ZFS is unsigned
+  # not modules_disabled: k8s loads modules on demand
   boot.kernel.sysctl = {
     "kernel.kexec_load_disabled" = 1;
     "fs.suid_dumpable" = 0;
@@ -32,6 +32,9 @@
     "ima_hash=sha256"
     # kubelet doesn't count ARC as reclaimable, so an uncapped ARC triggers pod evictions
     "zfs.zfs_arc_max=68719476736"
+    # the BIOS Power Regulator is in OS Control mode, so this governor alone decides P-states;
+    # not powerManagement.cpuFreqGovernor, which tries to load schedutil as a module, but it is built in
+    "cpufreq.default_governor=schedutil"
   ];
   # stops unprivileged socket() from autoloading them; root can still modprobe
   boot.blacklistedKernelModules = [
@@ -43,6 +46,8 @@
     "n_hdlc"
     "netrom"
     "psnap"
+    # the unused Fibre Channel HBA, whose driver only logs errors under debugfs=off
+    "qla2xxx"
     "rds"
     "rose"
     "tipc"
@@ -50,8 +55,6 @@
   ];
   # iLO resets the box if systemd stops petting the watchdog
   systemd.settings.Manager.RuntimeWatchdogSec = "30s";
-  # the BIOS Power Regulator is in OS Control mode, so this governor alone decides P-states
-  powerManagement.cpuFreqGovernor = "schedutil";
 
   services.smartd = {
     enable = true;
