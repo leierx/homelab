@@ -26,7 +26,7 @@ spec:
       toPorts:
         - ports:
             - {port: "6443", protocol: TCP}
-    # alloy-metrics scrapes the API server, kubelet/cAdvisor, node-exporter, and Cilium/Hubble metrics
+    # alloy-metrics scrapes the API server, kubelet/cAdvisor, and Cilium/Hubble metrics
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: telemetry
@@ -35,7 +35,6 @@ spec:
       toPorts:
         - ports:
             - {port: "6443", protocol: TCP}
-            - {port: "9100", protocol: TCP}
             - {port: "9962", protocol: TCP}
             - {port: "9963", protocol: TCP}
             - {port: "9964", protocol: TCP}
