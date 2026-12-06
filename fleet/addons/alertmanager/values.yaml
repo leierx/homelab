@@ -10,7 +10,9 @@ config:
       - receiver: email
         matchers: ['severity="critical"']
         continue: true
+      # Alerta keeps one record per alert, so a group only makes it re-post every member on each change
       - receiver: alerta
+        group_by: ['...']
   # one Argo CD outage shouldn't raise an alert per Application
   inhibit_rules:
     - source_matchers: ['alertname="WorkloadReplicasUnavailable"', 'namespace="argocd"']
@@ -25,9 +27,11 @@ config:
         - url: http://alerta.alerta.svc:8080/api/webhooks/prometheus
           http_config:
             authorization: {type: Key, credentials_file: /etc/alertmanager-secrets/alerta-api-key}
-# receiver_name on the notification metrics, so a failed Alerta delivery can alert
+# receiver_name on the notification metrics, so a failed Alerta delivery can alert; alertname on the limited count, to name a storm
 extraArgs:
-  enable-feature: receiver-name-in-metrics
+  enable-feature: receiver-name-in-metrics,alert-names-in-metrics
+  # an alert storm keeps the first 200 of a name and drops the rest, so Alerta and email aren't flooded
+  alerts.per-alertname-limit: 200
 extraSecretMounts:
   - {name: secrets, mountPath: /etc/alertmanager-secrets, secretName: alertmanager, readOnly: true}
 persistence:

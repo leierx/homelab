@@ -142,7 +142,15 @@ acknowledgements. Mimir's ruler also writes `ALERTS` and `ALERTS_FOR_STATE`
 series back, so Grafana can chart and count past alerts.
 
 The repeat interval is 4 hours while an alert fires, and Alertmanager posts and
-mails once more when it resolves.
+mails once more when it resolves. Email groups by `alertname`; Alerta gets each
+alert on its own (`group_by: ['...']`), since it keeps one record per alert.
+
+Caps keep an alert storm from flooding the chain. A Mimir rule that produces
+more than 1000 alerts or series fails (`ruler_max_rule_evaluation_results`),
+as does a Loki rule over 500 series (Loki's default `max_query_series`); both
+raise `RuleEvaluationFailing`. Alertmanager keeps at most 200 active alerts per
+alert name (`--alerts.per-alertname-limit`) and drops the rest, which raises
+`AlertmanagerAlertsLimited`.
 
 To stop the repeats, silence the alert in Grafana (Alerting, Silences, with
 the `Alertmanager` datasource). Acknowledging it in Alerta doesn't: the

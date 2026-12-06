@@ -52,5 +52,7 @@ limits:
   max_global_series_per_user: 3000000
   max_label_names_per_series: 50
   otel_metric_suffixes_enabled: true
+  # a rule over this many alerts or series fails (RuleEvaluationFailing) instead of flooding the ruler and Alertmanager
+  ruler_max_rule_evaluation_results: 1000
   ruler_alertmanager_client_config:
     alertmanager_url: http://alertmanager.monitoring.svc:9093

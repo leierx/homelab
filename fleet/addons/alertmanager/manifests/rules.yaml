@@ -24,3 +24,11 @@ spec:
             instance: alertmanager/alerta
           annotations:
             summary: 'Alertmanager cannot deliver to Alerta: only critical alerts reach you, by email.'
+        # a counter starts existing at its first increment, which increase() can't see; the `unless … offset` half catches a series that has just appeared
+        - alert: AlertmanagerAlertsLimited
+          expr: sum by (alertname) (increase(alertmanager_alerts_limited_total[15m])) > 0 or sum by (alertname) (alertmanager_alerts_limited_total unless alertmanager_alerts_limited_total offset 15m)
+          labels:
+            severity: warning
+            instance: '{{ $labels.alertname }}'
+          annotations:
+            summary: 'More alerts of this name fired at once than Alertmanager keeps (alerts.per-alertname-limit), so it dropped the rest: a storm, or a rule that needs coarser labels.'

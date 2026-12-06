@@ -59,7 +59,7 @@ spec:
             severity: warning
             instance: '{{ $labels.job }}: {{ $labels.rule_group }}'
           annotations:
-            summary: A Mimir or Loki rule group fails to evaluate, so its alerts can't fire.
+            summary: A Mimir or Loki rule group fails to evaluate, so its alerts can't fire. So does a rule over the rulers' result caps (Mimir's ruler_max_rule_evaluation_results, Loki's max_query_series).
         - alert: RulerNotificationsFailing
           # increase() drops __name__, so errors and dropped are summed apart before they meet
           expr: >-
