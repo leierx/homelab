@@ -33,7 +33,9 @@ down, and delete nothing stateful without explicit instruction.
 Known and accepted, so don't report them as findings: there is no
 out-of-cluster dead man's switch yet (the owner tracks it), and the USB
 installer copies `secrets.yaml` into the build machine's Nix store and onto
-the ISO for a one-image install (`nixos/installer.nix`).
+the ISO for a one-image install (`nixos/installer.nix`). The CNPG clusters
+other than immich's run PostgreSQL 19, which CloudNativePG 1.30 doesn't list
+as supported; 1.31 adds it, so this stands until that bump.
 
 ## Private Repository
 
