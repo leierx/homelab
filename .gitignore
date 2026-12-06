@@ -2,6 +2,7 @@ result
 result-*
 # AI session handovers stay local: the repo is public
 docs/handover/
+docs/k3s-1.37-upgrade.md
 .terraform/
 # helm dependency build output; Argo CD builds dependencies itself
 fleet/**/charts/
