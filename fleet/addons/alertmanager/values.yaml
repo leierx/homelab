@@ -30,7 +30,6 @@ extraArgs:
   enable-feature: receiver-name-in-metrics
 extraSecretMounts:
   - {name: secrets, mountPath: /etc/alertmanager-secrets, secretName: alertmanager, readOnly: true}
-statefulSet: {enabled: true}
 persistence:
   enabled: true
   size: 1Gi
