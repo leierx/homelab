@@ -45,6 +45,13 @@
       labels: ['dependencies', 'needs-review'],
     },
     {
+      description: 'The vchord image and the immich Database extension version must move together, and Immich supports only some vchord versions',
+      matchDepNames: ['ghcr.io/tensorchord/vchord-scratch'],
+      groupName: 'vchord',
+      automerge: false,
+      labels: ['dependencies', 'needs-review'],
+    },
+    {
       description: 'Argo CD upgrades itself, so every bump gets a review',
       matchDepNames: ['ghcr.io/argoproj/argo-helm/argo-cd'],
       automerge: false,
