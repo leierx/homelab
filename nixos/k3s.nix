@@ -350,6 +350,55 @@ in
   # above the kubelet's 280 s total, so logind never cuts its shutdown short
   services.logind.settings.Login.InhibitDelayMaxSec = "360s";
 
+  # a shutting-down node is only NotReady, which cilium-operator tolerates, so its ReplicaSet recreates it ~10/s and the kubelet rejects each one (kubernetes/kubernetes#130490)
+  systemd.services.k3s-shutdown-taint =
+    let
+      taint = "homelab/shutting-down:NoSchedule";
+      node = config.networking.hostName;
+      waitAndTaint = pkgs.writeShellApplication {
+        name = "k3s-shutdown-taint-wait";
+        runtimeInputs = [
+          k3s
+          pkgs.systemd
+        ];
+        text = ''
+          # "b false" means a delayed shutdown was cancelled
+          while :; do
+            signal=$(busctl wait org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager PrepareForShutdown)
+            [ "$signal" = "b true" ] && break
+          done
+          kubectl taint node ${node} ${taint} --overwrite
+        '';
+      };
+      script = pkgs.writeShellApplication {
+        name = "k3s-shutdown-taint";
+        runtimeInputs = [
+          k3s
+          pkgs.systemd
+        ];
+        text = ''
+          # the taint survives the reboot in the datastore, and until it goes no Deployment pod can schedule
+          until out=$(kubectl taint node ${node} ${taint}- 2>&1) || [[ $out == *'taint "${taint}" not found'* ]]; do
+            sleep 5
+          done
+          echo "$out"
+          exec systemd-inhibit --what=shutdown --mode=delay --who=k3s-shutdown-taint \
+            --why="Taint the node before the kubelet stops its pods" ${lib.getExe waitAndTaint}
+        '';
+      };
+    in
+    {
+      description = "Taint the node when shutdown starts and untaint it on boot";
+      after = [ "k3s.service" ];
+      wantedBy = [ "multi-user.target" ];
+      environment.KUBECONFIG = "/etc/rancher/k3s/k3s.yaml";
+      serviceConfig = {
+        ExecStart = lib.getExe script;
+        Restart = "on-failure";
+        RestartSec = "10s";
+      };
+    };
+
   # k3s.yaml is a root-only system:masters cert, so break-glass goes through doas
   environment.systemPackages =
     pkgs.lib.mapAttrsToList
