@@ -68,8 +68,6 @@
     ];
   };
 
-  # makes the pod AppArmorProfile annotations in fleet/ actually enforce
-  security.apparmor.enable = true;
   security.auditd.enable = true;
   # the kernel queues events until auditd starts, and 1024 overflowed at boot (audit_lost)
   security.audit.backlogLimit = 8192;
