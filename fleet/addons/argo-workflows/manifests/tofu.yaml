@@ -54,7 +54,7 @@ spec:
             fi
             # tofu init writes .terraform/ next to the root, so it runs on a copy
             cp /tofu/*.tf /tofu/.terraform.lock.hcl .
-            tofu init -input=false
+            tofu init -input=false -lockfile=readonly
             # a sync's run and a scheduled one can overlap
             tofu plan -lock-timeout=10m -out=plan
             tofu apply -lock-timeout=10m plan

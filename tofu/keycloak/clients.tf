@@ -327,7 +327,6 @@ resource "keycloak_openid_client" "jellyfin" {
   web_origins                     = ["https://jellyfin.skinke.net"]
 }
 
-# OpenCloud's web app
 resource "keycloak_openid_client" "opencloud" {
   realm_id  = keycloak_realm.homelab.id
   client_id = "opencloud"
@@ -423,42 +422,96 @@ resource "keycloak_generic_role_mapper" "roles" {
   role_id   = each.value.role
 }
 
-resource "keycloak_openid_client_default_scopes" "clients" {
-  for_each       = local.all_clients
-  realm_id       = keycloak_realm.homelab.id
-  client_id      = each.value.id
-  default_scopes = concat(local.default_client_scopes, [keycloak_openid_client_scope.access[local.client_apps[each.key]].name])
-}
-
-# Keycloak's defaults for its admin console, plus its access scope
-resource "keycloak_openid_client_default_scopes" "admin_console" {
-  realm_id  = keycloak_realm.homelab.id
-  client_id = data.keycloak_openid_client.builtin["security-admin-console"].id
-  default_scopes = [
-    "web-origins",
-    "acr",
-    "kc-admin-api",
-    "roles",
-    "profile",
-    "basic",
-    "email",
-    keycloak_openid_client_scope.access["keycloak"].name,
+locals {
+  # Keycloak's built-in SAML realm default scopes, kept alongside OIDC defaults on the realm target
+  saml_default_client_scopes = [
+    "AuthnContextClassRef",
+    "role_list",
+    "saml_organization",
   ]
-}
 
-resource "keycloak_realm_optional_client_scopes" "homelab" {
-  realm_id        = keycloak_realm.homelab.id
-  optional_scopes = local.optional_client_scopes
-}
-
-resource "keycloak_openid_client_optional_scopes" "no_offline_access" {
-  for_each = merge(
-    { for name, client in data.keycloak_openid_client.builtin : name => client.id },
-    { for name, client in local.all_clients : name => client.id },
+  client_scope_targets = merge(
+    {
+      for name, client in local.all_clients : name => {
+        client_id      = client.id
+        default_scopes = concat(local.default_client_scopes, [keycloak_openid_client_scope.access[local.client_apps[name]].name])
+      }
+    },
+    {
+      account = {
+        client_id      = data.keycloak_openid_client.builtin["account"].id
+        default_scopes = local.default_client_scopes
+      }
+      account-console = {
+        client_id      = data.keycloak_openid_client.builtin["account-console"].id
+        default_scopes = local.default_client_scopes
+      }
+      admin-cli = {
+        client_id      = data.keycloak_openid_client.builtin["admin-cli"].id
+        default_scopes = concat(local.default_client_scopes, ["kc-admin-api"])
+      }
+      security-admin-console = {
+        client_id = data.keycloak_openid_client.builtin["security-admin-console"].id
+        default_scopes = concat(
+          local.default_client_scopes,
+          ["kc-admin-api", keycloak_openid_client_scope.access["keycloak"].name],
+        )
+      }
+    },
   )
+}
+
+resource "keycloak_client_scope_assignments" "realm" {
   realm_id        = keycloak_realm.homelab.id
-  client_id       = each.value
+  default_scopes  = concat(local.default_client_scopes, local.saml_default_client_scopes)
   optional_scopes = local.optional_client_scopes
+}
+
+resource "keycloak_client_scope_assignments" "clients" {
+  for_each        = local.client_scope_targets
+  realm_id        = keycloak_realm.homelab.id
+  client_id       = each.value.client_id
+  default_scopes  = each.value.default_scopes
+  optional_scopes = local.optional_client_scopes
+}
+
+removed {
+  from = keycloak_openid_client_default_scopes.clients
+  lifecycle {
+    destroy = false
+  }
+}
+
+removed {
+  from = keycloak_openid_client_default_scopes.admin_console
+  lifecycle {
+    destroy = false
+  }
+}
+
+removed {
+  from = keycloak_realm_optional_client_scopes.homelab
+  lifecycle {
+    destroy = false
+  }
+}
+
+removed {
+  from = keycloak_openid_client_optional_scopes.no_offline_access
+  lifecycle {
+    destroy = false
+  }
+}
+
+import {
+  to = keycloak_client_scope_assignments.realm
+  id = "realm/${keycloak_realm.homelab.id}"
+}
+
+import {
+  for_each = local.client_scope_targets
+  to       = keycloak_client_scope_assignments.clients[each.key]
+  id       = "client/${keycloak_realm.homelab.id}/${each.value.client_id}"
 }
 
 # Keycloak's own clients that a user can log in to
