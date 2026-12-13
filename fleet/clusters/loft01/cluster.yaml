@@ -6,7 +6,6 @@ addons:
   alloy-events: true
   alloy-logs: true
   alloy-metrics: true
-  argo-workflows: true
   argocd: true
   capi-argo-bridge: true
   cdi: true

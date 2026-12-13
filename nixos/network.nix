@@ -21,7 +21,6 @@
       10.0.0.1 argocd.skinke.net
       10.0.0.1 keycloak.skinke.net
       10.0.0.1 paperless.skinke.net
-      10.0.0.1 workflows.skinke.net
     '';
 
     # only WireGuard in from the LAN until Cilium's hostFirewall loads after k3s

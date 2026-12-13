@@ -14,9 +14,6 @@ spec:
             k8s:io.kubernetes.pod.namespace: alerta
             app.kubernetes.io/name: alerta
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: argo
-            app.kubernetes.io/name: argo-workflows-server
-        - matchLabels:
             k8s:io.kubernetes.pod.namespace: argocd
             app.kubernetes.io/name: argocd-server
         - matchLabels:
@@ -141,12 +138,6 @@ spec:
         - matchLabels:
             io.cilium.k8s.namespace.labels.gateway-backend: "true"
             loft/gateway-backend: "true"
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: argo
-            app.kubernetes.io/name: argo-workflows-server
-      toPorts:
-        - ports: [{port: "2746", protocol: TCP}]
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: argocd

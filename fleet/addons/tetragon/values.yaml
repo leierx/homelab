@@ -23,7 +23,7 @@ tetragon:
     {"redact": ["(?i)(?:bearer|basic)\\s+(\\S+)"]}
     {"redact": ["(?i)[a-z][a-z0-9+.-]*://[^\\s:/@]*:([^\\s@]+)@"]}
   prometheus:
-    # no pod or binary label: pods change on rollout and random s6/workflow paths blow up series count
+    # no pod or binary label: pods change on rollout and random s6/job paths blow up series count
     metricsLabelFilter: namespace,workload
     serviceMonitor: {enabled: true}
 export:

@@ -86,7 +86,6 @@ spec:
     - expression: >-
         object.metadata.namespace in [
           'alerta',
-          'argo',
           'argocd',
           'cert-manager',
           'envoy-gateway-system',

@@ -117,7 +117,7 @@ appends to `/etc/hosts`.
 
 - **Keycloak** (`https://auth.skinke.net`, realm `homelab`) is the SSO provider.
   The realm is reconciled from `tofu/keycloak/` on every sync (a PostSync
-  Workflow) and hourly (`CronWorkflow/keycloak-realm`), which reverts changes
+  `Job`) and hourly (`CronJob/keycloak-realm`), which reverts changes
   made by hand.
 - **Groups:** one per app and role, named after the app's own roles
   (`immich-admin`, `immich-user`, `opencloud-user-light`, ...; the list is
@@ -144,7 +144,7 @@ appends to `/etc/hosts`.
     (`opencloud.skinke.net`), Grafana (`metrics.skinke.net`), and Jellyfin
     (`jellyfin.skinke.net`, from the private repo).
   - `wg` (WireGuard `10.0.0.1` only): Alerta (`alerta.skinke.net`), Argo CD
-    (`argocd.skinke.net`), Argo Workflows (`workflows.skinke.net`), Paperless-ngx
+    (`argocd.skinke.net`), Paperless-ngx
     (`paperless.skinke.net`), and the Keycloak
     admin console (`https://keycloak.skinke.net/admin/homelab/console/`).
     `auth.skinke.net` stays public for WireGuard peers too, so an app's page and

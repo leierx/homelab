@@ -27,7 +27,6 @@ resource "keycloak_user_groups" "leier" {
     for group in [
       "alerta-admin",
       "argocd-admin",
-      "argo-workflows-admin",
       "grafana-admin",
       "immich-admin",
       "jellyfin-admin",

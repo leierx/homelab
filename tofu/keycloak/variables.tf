@@ -40,12 +40,6 @@ variable "edge_client_secret" {
   ephemeral = true
 }
 
-variable "argo_workflows_client_secret" {
-  type      = string
-  sensitive = true
-  ephemeral = true
-}
-
 variable "miniflux_client_secret" {
   type      = string
   sensitive = true

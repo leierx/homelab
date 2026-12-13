@@ -8,21 +8,20 @@ resource "keycloak_role" "homelab_access" {
 locals {
   # each app's groups, named <app>-<role> after the app's own roles
   app_groups = {
-    alerta           = ["admin", "user", "guest"]
-    argocd           = ["admin", "operator", "readonly"]
-    "argo-workflows" = ["admin"]
-    grafana          = ["admin", "editor", "viewer"]
-    immich           = ["admin", "user"]
-    jellyfin         = ["admin", "user"]
-    keycloak         = ["viewer"]
-    kubernetes       = ["admin", "operator", "viewer"]
-    miniflux         = ["admin", "user"]
-    opencloud        = ["admin", "user", "user-light"]
-    paperless        = ["admin", "user"]
+    alerta     = ["admin", "user", "guest"]
+    argocd     = ["admin", "operator", "readonly"]
+    grafana    = ["admin", "editor", "viewer"]
+    immich     = ["admin", "user"]
+    jellyfin   = ["admin", "user"]
+    keycloak   = ["viewer"]
+    kubernetes = ["admin", "operator", "viewer"]
+    miniflux   = ["admin", "user"]
+    opencloud  = ["admin", "user", "user-light"]
+    paperless  = ["admin", "user"]
   }
 
   # the apps behind Envoy's login (client edge): their users pass it
-  edge_apps = ["argocd", "argo-workflows", "grafana", "miniflux", "paperless"]
+  edge_apps = ["argocd", "grafana", "miniflux", "paperless"]
 
   groups = merge([
     for app, roles in local.app_groups : {

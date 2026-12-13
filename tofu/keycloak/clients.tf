@@ -17,17 +17,16 @@ locals {
   ]
 
   clients = {
-    argocd         = keycloak_openid_client.argocd
-    argocd_cli     = keycloak_openid_client.argocd_cli
-    grafana        = keycloak_openid_client.grafana
-    immich         = keycloak_openid_client.immich
-    jellyfin       = keycloak_openid_client.jellyfin
-    alerta         = keycloak_openid_client.alerta
-    edge           = keycloak_openid_client.edge
-    kubernetes     = keycloak_openid_client.kubernetes
-    argo_workflows = keycloak_openid_client.argo_workflows
-    miniflux       = keycloak_openid_client.miniflux
-    paperless      = keycloak_openid_client.paperless
+    argocd     = keycloak_openid_client.argocd
+    argocd_cli = keycloak_openid_client.argocd_cli
+    grafana    = keycloak_openid_client.grafana
+    immich     = keycloak_openid_client.immich
+    jellyfin   = keycloak_openid_client.jellyfin
+    alerta     = keycloak_openid_client.alerta
+    edge       = keycloak_openid_client.edge
+    kubernetes = keycloak_openid_client.kubernetes
+    miniflux   = keycloak_openid_client.miniflux
+    paperless  = keycloak_openid_client.paperless
   }
 
   opencloud_clients = merge(
@@ -39,16 +38,15 @@ locals {
 
   # the client that holds each app's roles (groups.tf); the app's other clients read them from it
   role_clients = {
-    alerta           = "alerta"
-    argocd           = "argocd"
-    "argo-workflows" = "argo_workflows"
-    grafana          = "grafana"
-    immich           = "immich"
-    jellyfin         = "jellyfin"
-    kubernetes       = "kubernetes"
-    miniflux         = "miniflux"
-    opencloud        = "opencloud"
-    paperless        = "paperless"
+    alerta     = "alerta"
+    argocd     = "argocd"
+    grafana    = "grafana"
+    immich     = "immich"
+    jellyfin   = "jellyfin"
+    kubernetes = "kubernetes"
+    miniflux   = "miniflux"
+    opencloud  = "opencloud"
+    paperless  = "paperless"
   }
 
   # where each app reads its roles; the rest read groups, named <app>-<role> like the Keycloak groups
@@ -66,17 +64,16 @@ locals {
   # the app whose access each client requires
   client_apps = merge(
     {
-      argocd         = "argocd"
-      argocd_cli     = "argocd"
-      grafana        = "grafana"
-      immich         = "immich"
-      jellyfin       = "jellyfin"
-      alerta         = "alerta"
-      edge           = "edge"
-      kubernetes     = "kubernetes"
-      argo_workflows = "argo-workflows"
-      miniflux       = "miniflux"
-      paperless      = "paperless"
+      argocd     = "argocd"
+      argocd_cli = "argocd"
+      grafana    = "grafana"
+      immich     = "immich"
+      jellyfin   = "jellyfin"
+      alerta     = "alerta"
+      edge       = "edge"
+      kubernetes = "kubernetes"
+      miniflux   = "miniflux"
+      paperless  = "paperless"
     },
     { for name in keys(local.opencloud_clients) : name => "opencloud" },
   )
@@ -214,7 +211,6 @@ resource "keycloak_openid_client" "edge" {
     "https://metrics.skinke.net/_envoy/callback",
     "https://paperless.skinke.net/_envoy/callback",
     "https://rss.skinke.net/_envoy/callback",
-    "https://workflows.skinke.net/_envoy/callback",
   ]
 }
 
@@ -241,25 +237,6 @@ resource "keycloak_openid_client" "kubernetes" {
     "http://localhost:8000",
     "http://localhost:18000",
   ]
-}
-
-resource "keycloak_openid_client" "argo_workflows" {
-  realm_id  = keycloak_realm.homelab.id
-  client_id = "argo-workflows"
-  name      = "argo-workflows"
-  enabled   = true
-  base_url  = "https://workflows.skinke.net"
-
-  access_type                  = "CONFIDENTIAL"
-  client_secret_wo             = var.argo_workflows_client_secret
-  client_secret_wo_version     = "2"
-  standard_flow_enabled        = true
-  direct_access_grants_enabled = false
-  implicit_flow_enabled        = false
-  service_accounts_enabled     = false
-  full_scope_allowed           = false
-
-  valid_redirect_uris = ["https://workflows.skinke.net/oauth2/callback"]
 }
 
 resource "keycloak_openid_client" "miniflux" {

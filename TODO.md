@@ -1,5 +1,6 @@
 - [ ] Rotate Secrets.
 - [ ] Database passwords: replace the ESO/Reloader rotation with CNPG `DatabaseRole.password` once 1.31 ships; use dedicated roles, not the bootstrap owner.
+- [ ] CNPG major PostgreSQL upgrades (e.g. `immich-db` 18→19 once vchord ships a PG 19 build): exempt `/controller/old/` in Tetragon's `tripwire-exec` (`fleet/addons/tetragon/manifests/tracing-policies.yaml`) before running `pg_upgrade`, which copies old PostgreSQL binaries into that emptyDir.
 - [ ] Alerting: verify skinke.net in Resend (its DKIM, MX and SPF records at 1984 Hosting) so critical alerts actually mail; until then Alerta is the only channel.
 - [ ] k3s 1.37: https://github.com/leierx/homelab/issues/270, plan in docs/k3s-1.37-upgrade.md (waits on Cilium 1.21, cert-manager 1.22, CloudNativePG 1.31).
 - [ ] Images: get images onto the node without a registry at boot (e.g. k3s airgap images after a k3s bump), and decide which to keep and which to prune.

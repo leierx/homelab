@@ -18,13 +18,13 @@ spec:
         - {index: 0, type: linux_binprm}
         - {index: 0, type: uint64, resolve: file.f_inode.i_sb.s_magic}
       selectors:
-        # the image is overlayfs; a volume, tmpfs or memfd is not. CNPG and Argo Workflows run a binary they copied into an emptyDir,
-        # and the tofu workflow the providers it downloads
+        # the image is overlayfs; a volume, tmpfs or memfd is not. CNPG runs a binary it copied into an emptyDir,
+        # and the tofu job runs the providers it downloads
         - matchBinaries:
             - {operator: NotPrefix, values: [/nix/store/]}
           matchArgs:
             - {args: [1], operator: NotEqual, values: ["2035054128"]}
-            - {args: [0], operator: NotEqual, values: [/controller/manager, /var/run/argo/argoexec]}
+            - {args: [0], operator: NotEqual, values: [/controller/manager]}
             - {args: [0], operator: NotPrefix, values: [/work/.terraform/providers/]}
           matchActions:
             - {action: Override, argError: -1}
@@ -327,7 +327,7 @@ spec:
               values: [/sh, /bash, /dash, /ash, /zsh, /nc, /ncat, /netcat, /nc.openbsd, /nc.traditional, /socat, /telnet]
           matchActions:
             - {action: Sigkill}
-        # selectors see the executable, so Alpine's symlinked sh, nc and wget are all busybox; the tofu workflow's wget waits on Keycloak
+        # selectors see the executable, so Alpine's symlinked sh, nc and wget are all busybox; the tofu job's wget waits on Keycloak
         - matchBinaries:
             - {operator: Postfix, values: [/busybox]}
           matchArgs:
