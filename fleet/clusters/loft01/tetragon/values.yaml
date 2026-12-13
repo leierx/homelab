@@ -1,0 +1,5 @@
+# reach the local apiserver directly on boot instead of timing out on 10.43.0.1 while Cilium starts
+tetragon:
+  extraEnv:
+    - {name: KUBERNETES_SERVICE_HOST, value: "127.0.0.1"}
+    - {name: KUBERNETES_SERVICE_PORT, value: "6443"}

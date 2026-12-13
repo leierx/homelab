@@ -28,11 +28,15 @@ let
 
   image = dockerTools.buildLayeredImage {
     name = "ghcr.io/leierx/capi-argo-bridge";
+    # copy out of /nix/store so Tetragon's host-runc exemption doesn't skip this container
+    extraCommands = ''
+      install -Dm0555 ${lib.getExe capi-argo-bridge} bin/capi-argo-bridge
+    '';
     config = {
       Labels = {
         "org.opencontainers.image.source" = "https://github.com/leierx/homelab";
       };
-      Entrypoint = [ (lib.getExe capi-argo-bridge) ];
+      Entrypoint = [ "/bin/capi-argo-bridge" ];
       User = "65532:65532";
     };
   };

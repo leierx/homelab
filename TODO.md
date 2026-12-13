@@ -1,6 +1,5 @@
 - [ ] Rotate Secrets.
 - [ ] Database passwords: replace the ESO/Reloader rotation with CNPG `DatabaseRole.password` once 1.31 ships; use dedicated roles, not the bootstrap owner.
-- [ ] Tetragon: once a tripwire policy has stayed quiet for a couple of weeks, set its `policy-mode` to `enforce` (fleet/addons/tetragon/manifests/tracing-policies.yaml).
 - [ ] Alerting: verify skinke.net in Resend (its DKIM, MX and SPF records at 1984 Hosting) so critical alerts actually mail; until then Alerta is the only channel.
 - [ ] k3s 1.37: https://github.com/leierx/homelab/issues/270, plan in docs/k3s-1.37-upgrade.md (waits on Cilium 1.21, cert-manager 1.22, CloudNativePG 1.31).
 - [ ] Images: get images onto the node without a registry at boot (e.g. k3s airgap images after a k3s bump), and decide which to keep and which to prune.

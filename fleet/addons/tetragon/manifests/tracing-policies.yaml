@@ -1,4 +1,4 @@
-# Tripwires: no restricted pod does these, so a hit is an attack; policy-mode monitor only posts until a policy has stayed quiet.
+# Tripwires: no restricted pod does these, so a hit is an attack.
 # NixOS host binaries live under /nix/store, and the one that runs in a pod's cgroup is runc setting the container up.
 apiVersion: cilium.io/v1alpha1
 kind: TracingPolicy
@@ -6,7 +6,7 @@ metadata:
   name: tripwire-exec
 spec:
   options:
-    - {name: policy-mode, value: monitor}
+    - {name: policy-mode, value: enforce}
   podSelector:
     matchExpressions:
       - {key: "k8s:io.kubernetes.pod.namespace", operator: NotIn, values: [kube-system, kubevirt, openebs, paperless, telemetry]}
@@ -54,7 +54,7 @@ metadata:
   name: tripwire-exec-paperless
 spec:
   options:
-    - {name: policy-mode, value: monitor}
+    - {name: policy-mode, value: enforce}
   podSelector:
     matchLabels:
       "k8s:io.kubernetes.pod.namespace": paperless
@@ -110,7 +110,7 @@ metadata:
   name: tripwire-escape
 spec:
   options:
-    - {name: policy-mode, value: monitor}
+    - {name: policy-mode, value: enforce}
   podSelector:
     matchExpressions:
       - {key: "k8s:io.kubernetes.pod.namespace", operator: NotIn, values: [kube-system, kubevirt, openebs, telemetry]}
@@ -181,7 +181,7 @@ metadata:
   name: tripwire-namespaces
 spec:
   options:
-    - {name: policy-mode, value: monitor}
+    - {name: policy-mode, value: enforce}
   podSelector:
     matchExpressions:
       - {key: "k8s:io.kubernetes.pod.namespace", operator: NotIn, values: [kube-system, kubevirt, openebs, telemetry]}
@@ -230,7 +230,7 @@ metadata:
   name: tripwire-privileges
 spec:
   options:
-    - {name: policy-mode, value: monitor}
+    - {name: policy-mode, value: enforce}
   podSelector:
     matchExpressions:
       - {key: "k8s:io.kubernetes.pod.namespace", operator: NotIn, values: [kube-system, kubevirt, openebs, telemetry]}
@@ -310,7 +310,7 @@ metadata:
   name: tripwire-reverse-shell
 spec:
   options:
-    - {name: policy-mode, value: monitor}
+    - {name: policy-mode, value: enforce}
   podSelector:
     matchExpressions:
       - {key: "k8s:io.kubernetes.pod.namespace", operator: NotIn, values: [kube-system, kubevirt, openebs, telemetry]}
@@ -331,7 +331,7 @@ spec:
         - matchBinaries:
             - {operator: Postfix, values: [/busybox]}
           matchArgs:
-            - {index: 0, operator: NotDAddr, values: [10.42.0.0/16, 10.43.0.0/16, 127.0.0.0/8]}
+            - {index: 0, operator: NotDAddr, values: [10.42.0.0/16, 10.43.0.0/16, 127.0.0.0/8, "::1/128"]}
           matchActions:
             - {action: Sigkill}
 ---
@@ -342,7 +342,7 @@ metadata:
   name: fim-openbao-seal-key
 spec:
   options:
-    - {name: policy-mode, value: monitor}
+    - {name: policy-mode, value: enforce}
   podSelector:
     matchExpressions:
       - {key: "k8s:io.kubernetes.pod.namespace", operator: In, values: [openbao]}

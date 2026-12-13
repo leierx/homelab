@@ -107,6 +107,16 @@ data:
     loki.process "pods" {
       stage.cri {}
 
+      // KubeVirt attaches ~300 CPU feature labels to the node, and Tetragon's fieldFilters can't drop top-level node_labels
+      stage.match {
+        selector = "{namespace=\"kube-system\", container=\"export-stdout\"}"
+
+        stage.replace {
+          expression = "(,\\s*\"node_labels\"\\s*:\\s*\\{[^}]*\\}|\"node_labels\"\\s*:\\s*\\{[^}]*\\}\\s*,)"
+          replace    = ""
+        }
+      }
+
       stage.label_drop {
         values = ["filename"]
       }
