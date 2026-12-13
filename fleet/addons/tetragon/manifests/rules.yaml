@@ -28,8 +28,7 @@ spec:
           expr: >-
             sum(increase(tetragon_observer_ringbuf_events_lost_total[10m]))
             + sum(increase(tetragon_observer_ringbuf_queue_events_lost_total[10m]))
-            + sum(increase(tetragon_events_export_failed_total[10m]))
-            + sum(increase(tetragon_notify_overflowed_events_total[10m])) > 0
+            + sum(increase(tetragon_events_export_failed_total[10m])) > 0
           labels:
             severity: warning
             instance: tetragon
