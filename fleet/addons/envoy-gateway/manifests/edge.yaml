@@ -94,8 +94,6 @@ spec:
   parentRefs:
     - name: edge
       sectionName: http
-    - name: wg
-      sectionName: http
   rules:
     # ACME HTTP-01 challenges still get through: cert-manager's solver routes match their exact path
     - matches:
@@ -116,10 +114,6 @@ spec:
     - group: gateway.networking.k8s.io
       kind: Gateway
       name: edge
-      sectionName: http
-    - group: gateway.networking.k8s.io
-      kind: Gateway
-      name: wg
       sectionName: http
   authorization:
     defaultAction: Allow

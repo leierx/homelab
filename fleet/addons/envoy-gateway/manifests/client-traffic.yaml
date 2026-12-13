@@ -3,13 +3,9 @@ kind: ClientTrafficPolicy
 metadata:
   name: default
 spec:
-  targetRefs:
+  targetSelectors:
     - group: gateway.networking.k8s.io
       kind: Gateway
-      name: edge
-    - group: gateway.networking.k8s.io
-      kind: Gateway
-      name: wg
   http1:
     enableTrailers: false
   tls:

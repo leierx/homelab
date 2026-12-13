@@ -81,7 +81,7 @@ func main() {
 	}
 }
 
-// CAPI's CRDs arrive from another Argo app in no particular order, so wait for them rather than crash-loop
+// cluster-api-operator installs CoreProvider's CRDs asynchronously after the cluster-api addon is Healthy, so wait rather than crash-loop
 func setupWhenServed(ctx context.Context, mgr manager.Manager, r *ClusterReconciler) error {
 	log := ctrl.Log.WithName("setup")
 	waiting := false

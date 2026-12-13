@@ -23,7 +23,7 @@ How metrics, logs and alerts work on `loft01`. Everything here is an addon in
 |---|---|---|
 | `mimir` | `monitoring` | Metrics TSDB and rule evaluation. One StatefulSet running `-target=all` (upstream's monolithic mode) on a filesystem volume, 90 days of retention. |
 | `loki` | `monitoring` | Logs and log-based rules, single binary, 30 days. |
-| `alertmanager` | `monitoring` | Routes every alert to Alerta. |
+| `alertmanager` | `monitoring` | Routes every alert to Alerta, and emails `severity="critical"` alerts over SMTP. |
 | `alerta` | `alerta` | Keeps alert history, acknowledgements and notes (180 days, CloudNativePG). |
 | `grafana` | `monitoring` | Dashboards only. Holds no alert rules and nothing that can't be rebuilt from git. |
 | `alloy-metrics` | `telemetry` | Scrapes everything into Mimir and syncs the Mimir rules. |

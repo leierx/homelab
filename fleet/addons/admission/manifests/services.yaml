@@ -1,4 +1,4 @@
-# a NodePort, load balancer or external IP bypasses the Gateways onto the LAN and wg0; only the Envoy proxies may have one
+# a NodePort, load balancer or external IP bypasses the Gateways onto the host's interfaces; only the Envoy proxies may have one
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicy
 metadata:
@@ -15,7 +15,7 @@ spec:
     - expression: >-
         !(has(object.spec.type) && object.spec.type in ['NodePort', 'LoadBalancer'])
         && !(has(object.spec.externalIPs) && size(object.spec.externalIPs) > 0)
-      message: only envoy-gateway-system may expose NodePorts, load balancers or external IPs; route through the edge or wg Gateway
+      message: only envoy-gateway-system may expose NodePorts, load balancers or external IPs; route through a Gateway
 ---
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicyBinding

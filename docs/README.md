@@ -8,8 +8,8 @@ and alerts, see [monitoring.md](monitoring.md).
 ## Overview
 
 `loft01` is a single-node NixOS + k3s cluster and
-the **production** cluster: it holds real data (Immich photo library, Mimir
-metrics, OpenBao secrets). `nixos/backup.nix` backs up the k3s state and every
+the **production** cluster: it holds real data (Immich photo library, OpenCloud
+files, Paperless documents, OpenBao secrets). `nixos/backup.nix` backs up the k3s state and every
 PVC except disposable ones (`tank/ephemeral`) to rsync.net nightly with restic,
 but restoring is manual and loses up to a day. Treat deleting PVCs or stateful
 CRs as data loss; they carry

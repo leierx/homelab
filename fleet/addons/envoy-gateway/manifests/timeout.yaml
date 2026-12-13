@@ -4,13 +4,9 @@ kind: BackendTrafficPolicy
 metadata:
   name: default-request-timeout
 spec:
-  targetRefs:
+  targetSelectors:
     - group: gateway.networking.k8s.io
       kind: Gateway
-      name: edge
-    - group: gateway.networking.k8s.io
-      kind: Gateway
-      name: wg
   timeout:
     http:
       requestTimeout: 300s

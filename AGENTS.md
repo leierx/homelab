@@ -24,8 +24,8 @@ Instructions for coding agents working in this repository. Follow
   `docs/postmortem/` holds incident write-ups; read them before changing what
   they cover.
 
-`loft01` is production: it holds real data (Immich photo library, Mimir
-metrics, OpenBao secrets). `nixos/backup.nix` runs a nightly restic backup of
+`loft01` is production: it holds real data (Immich photo library, OpenCloud
+files, Paperless documents, OpenBao secrets). `nixos/backup.nix` runs a nightly restic backup of
 the k3s state and every PVC except disposable ones (`tank/ephemeral`) to
 rsync.net, but a restore is manual and loses up to a day. Do not tear it
 down, and delete nothing stateful without explicit instruction.
@@ -68,7 +68,7 @@ Design: issue #167. Read `fleet/README.md` for the schema.
    may hold `addon.yaml`, `values.yaml` (Helm `valueFiles`, in layer order) and
    `manifests/` (plain YAML, `kustomization.yaml`, or a chart).
    - `addon.yaml`: `namespace`, `helm: {repoURL, chart | path, targetRevision,
-     releaseName}`, `dependencies`, `managedBy`, `sources`,
+     releaseName, skipSchemaValidation}`, `dependencies`, `managedBy`, `sources`,
      `managedNamespaceMetadata`, `application`. Maps deep-merge, later layer
      wins; `dependencies` and `sources` concatenate.
    - Local charts (`alerta`, `capi-argo-bridge`, `immich`,
@@ -157,8 +157,8 @@ nix build --no-link .#nixosConfigurations.loft01.config.system.build.toplevel
   (`nixos/secrets.nix`). Argo CD's private repo credential is the host-only
   `argocd/private_repo_pat` secret (`nixos/k3s.nix`), not OpenBao.
 - **Renovate automerge:** Non-major updates automerge by design to keep
-  maintenance low (`renovate/review.json5`). Only Argo CD (all updates) and
-  minor bumps of core platform infrastructure (`cilium`, `envoy-gateway`,
+  maintenance low (`renovate/review.json5`). Only Argo CD and `vchord` (all
+  updates) and minor bumps of core platform infrastructure (`cilium`, `envoy-gateway`,
   `cert-manager`, `external-secrets`, `cloudnative-pg`), `keycloak`,
   `openbao`, and `tetragon` wait for review, as do `controller-runtime` minors
   (`renovate/go.json5`) and NixOS release bumps (`renovate/nix.json5`).

@@ -46,8 +46,9 @@ dependencies: []                # addon names
 helm:                           # optional; maps onto an Argo CD source
   repoURL: quay.io/cilium/charts  # default: the fleet repo (for a local chart, with path:)
   chart: cilium                 # or path: fleet/addons/<name> for a local chart
-  targetRevision: 1.20.4
+  targetRevision: 1.20.5
   releaseName: cilium           # default: addon name
+  skipSchemaValidation: false   # optional; passes helm.skipSchemaValidation to Argo CD
 managedBy: ""                   # Argo instance name; default comes from cluster.yaml
 sources: []                     # extra raw Argo CD sources; repoURL defaults to the fleet repo
 managedNamespaceMetadata: {}    # e.g. pod-security labels; maps to syncPolicy.managedNamespaceMetadata
@@ -77,12 +78,12 @@ The enabled set is the entries of `addons` that are `true`.
 Each enabled addon becomes `Application/<cluster>-<addon>` with these sources:
 
 1. the `helm` source, with `valueFiles` from every layer's `values.yaml` that
-   exists, in layer order (`$fleet/fleet/...`),
-2. the fleet repo as `ref: fleet`,
-3. one `path:` source per existing `manifests/` directory, in layer order.
+   exists, in layer order (`$fleet/fleet/...`), plus the fleet repo as
+   `ref: fleet` whenever any `values.yaml` is attached,
+2. one `path:` source per existing `manifests/` directory, in layer order.
    Argo CD detects the type: `kustomization.yaml` is Kustomize, `Chart.yaml`
    is Helm, anything else is Directory,
-4. the concatenated `sources:` of all layers.
+3. the concatenated `sources:` of all layers.
 
 Sync policy: automated with prune and self-heal,
 `CreateNamespace=true`, `ServerSideApply=true`, `managedNamespaceMetadata` if

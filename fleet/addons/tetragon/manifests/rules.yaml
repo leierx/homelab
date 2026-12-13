@@ -59,4 +59,4 @@ spec:
             severity: warning
             instance: '{{ $labels.binary }}'
           annotations:
-            summary: 'Something other than k3s on loft01 opened {{ $labels.path }}: {{ $labels.binary }}. That takes root on the host.'
+            summary: 'Something other than k3s on the host opened {{ $labels.path }}: {{ $labels.binary }}. That takes root on the host.'

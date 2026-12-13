@@ -34,7 +34,7 @@ controllers are built, even when that costs dependencies.
 | Label + source annotation instead of an ownerReference | ownerReferences can't cross namespaces (Cluster in its own, Secret in `argocd`). |
 | zap logger from controller-runtime | kubebuilder's default. |
 | `/healthz` and `/readyz` on `:8081` | kubebuilder's default probes. |
-| Controller added only once the `Cluster` CRD is served | CAPI's CRDs come from another Argo app with no ordering. Polling the RESTMapper keeps the probes up while waiting, instead of crash-looping until controller-runtime's cache sync times out. |
+| Controller added only once the `Cluster` CRD is served | `cluster-api-operator` installs `CoreProvider` and its CRDs asynchronously after the `cluster-api` addon is Healthy. Polling the RESTMapper keeps the probes up while waiting, instead of crash-looping until controller-runtime's cache sync times out. |
 | Metrics on `:8080` | controller-runtime's default metrics, scraped by `alloy-metrics` through the chart's `PodMonitor`. |
 | Watches only `--cluster-namespace`; uncached `Secret` reads | The cache only lists/watches `--cluster-namespace`, and `Secret` reads bypass the cache so `argocd` Secrets are only ever accessed by name (`get`, `create`, `update`, `delete`) with no `list`/`watch` permission in `argocd`. |
 | No leader election | One replica on a single node. Every write is idempotent, so the brief overlap during a rollout is harmless. |

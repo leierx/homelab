@@ -68,11 +68,22 @@
     ];
   };
 
-  security.auditd.enable = true;
+  security.auditd = {
+    enable = true;
+    # NixOS sets no log-size limit by default, so audit.log grows unbounded
+    settings = {
+      max_log_file = 50;
+      num_logs = 5;
+      max_log_file_action = "rotate";
+    };
+  };
   # the kernel queues events until auditd starts, and 1024 overflowed at boot (audit_lost)
   security.audit.backlogLimit = 8192;
   # targeted, not a blanket execve rule: a busy k8s node would drown in those
   security.audit.rules = [
+    # drop unconditional kernel BPF/netfilter chatter (~95% of audit volume from systemd, Cilium and runc)
+    "-a exclude,always -F msgtype=BPF"
+    "-a exclude,always -F msgtype=NETFILTER_CFG"
     "-a always,exit -F arch=b64 -S execve -F euid=0 -F auid>=1000 -F auid!=unset -k root_exec"
     # the two ways to own this host: the secrets file and the doas policy
     "-w /var/lib/secrets.yaml -p rwa -k secrets_file"

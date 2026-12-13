@@ -4,7 +4,6 @@ metadata:
   name: alloy-metrics
 data:
   config.alloy: |
-    // the CRDs come from the prometheus-operator-crds addon
     prometheus.operator.servicemonitors "service_monitors" {
       kubernetes_role = "endpointslice"
 

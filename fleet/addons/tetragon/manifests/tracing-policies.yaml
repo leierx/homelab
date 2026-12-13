@@ -384,7 +384,7 @@ spec:
                 - /var/lib/rancher/k3s/server/tls/
                 - /etc/rancher/k3s/k3s.yaml
                 - /etc/rancher/node/password
-        # decrypted into /run/secrets.d/<generation>/
+        # installed into /run/secrets.d/<generation>/
         - matchBinaries:
             - {operator: NotPostfix, values: [/k3s, /.k3s-wrapped]}
           matchArgs:

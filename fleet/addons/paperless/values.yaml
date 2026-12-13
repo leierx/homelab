@@ -1,12 +1,10 @@
 image:
   repository: ghcr.io/paperless-ngx/paperless-ngx
   tag: 3.5.1
-# the Celery broker
 valkey:
   image:
     repository: docker.io/valkey/valkey
     tag: 9.2.1-alpine
-# Office documents and emails
 tika:
   image:
     repository: docker.io/apache/tika
@@ -15,7 +13,6 @@ gotenberg:
   image:
     repository: docker.io/gotenberg/gotenberg
     tag: 9.12.0
-# packages/tessdata, mounted over the image's
 tessdata:
   image:
     repository: ghcr.io/leierx/tessdata
