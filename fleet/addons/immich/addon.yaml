@@ -11,6 +11,8 @@ dependencies:
   - reloader
 helm:
   path: fleet/addons/immich
+  # upstream's values.schema.json uses a remote $ref, which Helm 4.3.3+ rejects
+  skipSchemaValidation: true
 application:
   spec:
     ignoreDifferences:

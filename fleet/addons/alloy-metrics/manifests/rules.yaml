@@ -13,7 +13,7 @@ spec:
           for: 10m
           labels:
             severity: warning
-            instance: '{{ $labels.job }}: {{ or $labels.pod $labels.instance }}'
+            instance: '{{ $labels.job }}: {{ or $labels.pod $labels.instance }}{{ with $labels.endpoint }}/{{ . }}{{ end }}'
           annotations:
             summary: A scrape target has been down for 10 minutes, so its metrics and alerts are blind.
     - name: coredns
@@ -49,7 +49,7 @@ spec:
             instance: '{{ $labels.namespace }}/{{ $labels.pod }}/{{ $labels.container }}'
           annotations:
             summary: A container has used over 90% of its memory limit for an hour.
-    # with alloy-metrics, which syncs the rules into both rulers, rather than split across mimir and loki
+    # kept together in alloy-metrics rather than split across mimir and loki
     - name: alerting-pipeline
       rules:
         - alert: RuleEvaluationFailing

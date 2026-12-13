@@ -13,7 +13,7 @@ spec:
           for: 5m
           labels:
             severity: critical
-            instance: '{{ $labels.instance }}/{{ $labels.device }}'
+            instance: '{{ if $labels.instance }}{{ $labels.instance }}/{{ $labels.device }}{{ else }}smartctl-exporter{{ end }}'
           annotations:
             summary: A disk failed its SMART health assessment (or smartctl-exporter stopped reporting); replace the disk.
         - alert: SmartDiskErrors

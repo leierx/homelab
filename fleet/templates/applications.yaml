@@ -11,12 +11,15 @@
 {{- $sources := list -}}
 
 {{- with $addon.helm }}
-  {{- $source := omit . "releaseName" -}}
+  {{- $source := omit . "releaseName" "skipSchemaValidation" -}}
   {{- if not .repoURL -}}
     {{- $_ := set $source "repoURL" $repoURL -}}
     {{- $_ := set $source "targetRevision" (default $targetRevision .targetRevision) -}}
   {{- end -}}
   {{- $helm := dict "releaseName" (default $name .releaseName) -}}
+  {{- if .skipSchemaValidation -}}
+    {{- $_ := set $helm "skipSchemaValidation" true -}}
+  {{- end -}}
   {{- $valueFiles := list -}}
   {{- range $layer := $addon.layers -}}
     {{- if $files.Get (printf "%s/values.yaml" $layer) -}}
@@ -28,9 +31,10 @@
   {{- end -}}
   {{- $_ := set $source "helm" $helm -}}
   {{- $sources = append $sources $source -}}
+  {{- if $valueFiles -}}
+    {{- $sources = append $sources (dict "repoURL" $repoURL "targetRevision" $targetRevision "ref" "fleet") -}}
+  {{- end -}}
 {{- end -}}
-
-{{- $sources = append $sources (dict "repoURL" $repoURL "targetRevision" $targetRevision "ref" "fleet") -}}
 
 {{- range $layer := $addon.layers -}}
   {{- if $files.Glob (printf "%s/manifests/**" $layer) -}}

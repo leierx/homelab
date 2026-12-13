@@ -13,6 +13,22 @@ data:
         default_scrape_timeout  = "10s"
       }
 
+      forward_to = [prometheus.relabel.service_monitors.receiver]
+    }
+
+    // OpenBao emits its own cluster label, which would shadow remote_write's external_labels.cluster
+    prometheus.relabel "service_monitors" {
+      rule {
+        source_labels = ["cluster"]
+        regex         = "(.+)"
+        target_label  = "exported_cluster"
+      }
+
+      rule {
+        regex  = "cluster"
+        action = "labeldrop"
+      }
+
       forward_to = [prometheus.remote_write.mimir.receiver]
     }
 

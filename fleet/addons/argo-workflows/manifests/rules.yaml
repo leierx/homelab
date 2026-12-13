@@ -9,7 +9,9 @@ spec:
     - name: argo-workflows
       rules:
         - alert: WorkflowFailed
-          expr: sum by (exported_namespace) (increase(argo_workflows_total_count{phase="Failed"}[15m])) > 0
+          expr: >-
+            sum by (exported_namespace) (increase(argo_workflows_total_count{phase="Failed"}[15m])) > 0
+            or sum by (exported_namespace) (argo_workflows_total_count{phase="Failed"} unless argo_workflows_total_count{phase="Failed"} offset 15m) > 0
           labels:
             severity: warning
             instance: '{{ $labels.exported_namespace }}'

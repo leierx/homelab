@@ -14,7 +14,7 @@ spec:
           for: 15m
           labels:
             severity: warning
-            instance: '{{ $labels.instance }}'
+            instance: '{{ or $labels.instance "offsite-backup" }}'
           annotations:
             summary: offsite-backup.timer has not triggered in 26 hours (or node-exporter stopped reporting).
         - alert: SystemdTimerOverdue

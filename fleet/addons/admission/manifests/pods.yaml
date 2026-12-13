@@ -15,15 +15,16 @@ spec:
         operations: [UPDATE]
         resources: [pods/ephemeralcontainers]
   variables:
-    - name: containers
+    - name: images
       expression: >-
-        object.spec.containers
+        (object.spec.containers
         + (has(object.spec.initContainers) ? object.spec.initContainers : [])
-        + (has(object.spec.ephemeralContainers) ? object.spec.ephemeralContainers : [])
+        + (has(object.spec.ephemeralContainers) ? object.spec.ephemeralContainers : [])).map(c, c.image)
+        + (has(object.spec.volumes) ? object.spec.volumes.filter(v, has(v.image) && has(v.image.reference)).map(v, v.image.reference) : [])
   validations:
     - expression: >-
-        variables.containers.all(c, c.image.contains('@sha256:')
-        || (c.image.substring(c.image.lastIndexOf('/') + 1).contains(':') && !c.image.endsWith(':latest')))
+        variables.images.all(i, i.contains('@sha256:')
+        || (i.substring(i.lastIndexOf('/') + 1).contains(':') && !i.endsWith(':latest')))
       message: every image needs a tag other than latest, or a digest
 ---
 apiVersion: admissionregistration.k8s.io/v1
@@ -54,10 +55,11 @@ spec:
   variables:
     - name: hosts
       expression: >-
-        (object.spec.containers
+        ((object.spec.containers
         + (has(object.spec.initContainers) ? object.spec.initContainers : [])
-        + (has(object.spec.ephemeralContainers) ? object.spec.ephemeralContainers : []))
-        .map(c, c.image.split('/'))
+        + (has(object.spec.ephemeralContainers) ? object.spec.ephemeralContainers : [])).map(c, c.image)
+        + (has(object.spec.volumes) ? object.spec.volumes.filter(v, has(v.image) && has(v.image.reference)).map(v, v.image.reference) : []))
+        .map(i, i.split('/'))
         .map(p, size(p) > 1 && (p[0].contains('.') || p[0].contains(':') || p[0] == 'localhost') ? p[0] : 'docker.io')
   # ECR Public answers on both hosts; the argo-cd chart pulls Redis from ecr-public.aws.com
   validations:
@@ -118,3 +120,37 @@ spec:
       matchExpressions:
         # the Cilium agent deliberately has no memory limit
         - {key: kubernetes.io/metadata.name, operator: NotIn, values: [kube-system]}
+---
+# user-namespaces, container-resources and Tetragon's tripwires all skip kubevirt.io=virt-launcher
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: virt-launcher-label
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  matchConditions:
+    - name: has-virt-launcher-label
+      expression: >-
+        has(object.metadata.labels) && 'kubevirt.io' in object.metadata.labels
+        && object.metadata.labels['kubevirt.io'] == 'virt-launcher'
+  validations:
+    - expression: >-
+        request.userInfo.username == 'system:serviceaccount:kubevirt:kubevirt-controller'
+        || (request.operation == 'UPDATE' && has(oldObject.metadata.labels)
+        && 'kubevirt.io' in oldObject.metadata.labels
+        && oldObject.metadata.labels['kubevirt.io'] == 'virt-launcher')
+      message: only kubevirt-controller may label a pod kubevirt.io=virt-launcher
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: virt-launcher-label
+spec:
+  policyName: virt-launcher-label
+  validationActions: [Deny]

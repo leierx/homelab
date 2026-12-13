@@ -82,6 +82,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p output
+          argocd_chart_version=$(yq -r '.helm.targetRevision' pull-request/fleet/addons/argocd/addon.yaml)
           docker run --rm --network=host \
             -v /var/run/docker.sock:/var/run/docker.sock \
             -v "$PWD/main:/base-branch" \
@@ -90,6 +91,7 @@ jobs:
             -v "$PWD/pull-request/preinstall:/preinstall:ro" \
             -v "$PWD/pull-request/.github/argocd-diff-preview/values.yaml:/argocd-config/values.yaml:ro" \
             "$ARGOCD_DIFF_PREVIEW_IMAGE" \
+            --argocd-chart-version="$argocd_chart_version" \
             --target-branch="refs/pull/${{ github.event.number }}/merge" \
             --repo="${{ github.repository }}" \
             --preinstall-folder=/preinstall \
@@ -123,7 +125,8 @@ jobs:
           limit=60000
           if [ "$(wc -c < "$body")" -gt "$limit" ]; then
             {
-              sed -n '1,/^<details>/p' "$body"
+              out=$(sed -n '/^<details>/q;p' "$body")
+              printf '%s\n\n' "${out:0:59000}"
               echo "The full diff is too large for a comment and is attached to this run as the \`diff-preview\` artifact."
             } > output/comment.md
           else

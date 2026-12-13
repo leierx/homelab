@@ -14,7 +14,7 @@ spec:
           for: 5m
           labels:
             severity: critical
-            instance: '{{ $labels.instance }}/{{ $labels.zpool }}'
+            instance: '{{ if $labels.instance }}{{ $labels.instance }}/{{ $labels.zpool }}{{ else }}zfs{{ end }}'
           annotations:
             summary: "A ZFS pool is degraded, faulted, offline or not reporting; `zpool status` on the host says which disk to replace."
         # snapshots and thin-provisioned quotas can fill the pool while no PVC looks full
