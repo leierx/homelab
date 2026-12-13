@@ -34,7 +34,7 @@ bao *args:
     set -euo pipefail
     jwt=$(kubectl -n openbao create token openbao-admin --audience openbao --duration=10m)
     kubectl -n openbao exec -i openbao-0 -c openbao -- sh -c \
-      'export BAO_TOKEN=$(bao write -field=token auth/kubernetes/login role=admin jwt="$0") && exec bao "$@"' \
+      'set -e; BAO_TOKEN=$(bao write -field=token auth/kubernetes/login role=admin jwt="$0"); export BAO_TOKEN; exec bao "$@"' \
       "$jwt" "$@"
 
 # break-glass root token from the recovery key shares; needs disable_unauthed_generate_root_endpoints = false on the API listener

@@ -224,23 +224,3 @@ resource "keycloak_authentication_bindings" "homelab" {
   browser_flow      = keycloak_authentication_flow.browser.alias
   direct_grant_flow = keycloak_authentication_flow.direct_grant.alias
 }
-
-moved {
-  from = keycloak_authentication_subflow.tier
-  to   = keycloak_authentication_subflow.any_app
-}
-
-moved {
-  from = keycloak_authentication_execution.no_tier
-  to   = keycloak_authentication_execution.no_app
-}
-
-moved {
-  from = keycloak_authentication_execution.deny_without_tier
-  to   = keycloak_authentication_execution.deny_without_app
-}
-
-moved {
-  from = keycloak_authentication_execution_config.no_tier
-  to   = keycloak_authentication_execution_config.no_app
-}

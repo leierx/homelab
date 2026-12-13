@@ -69,16 +69,6 @@ resource "keycloak_role" "app" {
   name      = each.value.role
 }
 
-moved {
-  from = keycloak_role.immich_admin
-  to   = keycloak_role.app["immich-admin"]
-}
-
-moved {
-  from = keycloak_role.immich_user
-  to   = keycloak_role.app["immich-user"]
-}
-
 resource "keycloak_group_roles" "apps" {
   for_each = local.groups
   realm_id = keycloak_realm.homelab.id

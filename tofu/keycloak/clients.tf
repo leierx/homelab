@@ -423,11 +423,6 @@ resource "keycloak_generic_role_mapper" "roles" {
   role_id   = each.value.role
 }
 
-moved {
-  from = keycloak_generic_protocol_mapper.immich_role
-  to   = keycloak_generic_protocol_mapper.roles["immich"]
-}
-
 resource "keycloak_openid_client_default_scopes" "clients" {
   for_each       = local.all_clients
   realm_id       = keycloak_realm.homelab.id
@@ -449,61 +444,6 @@ resource "keycloak_openid_client_default_scopes" "admin_console" {
     "email",
     keycloak_openid_client_scope.access["keycloak"].name,
   ]
-}
-
-moved {
-  from = keycloak_openid_client_default_scopes.opencloud
-  to   = keycloak_openid_client_default_scopes.clients
-}
-
-moved {
-  from = keycloak_openid_client_default_scopes.argocd
-  to   = keycloak_openid_client_default_scopes.clients["argocd"]
-}
-
-moved {
-  from = keycloak_openid_client_default_scopes.argocd_cli
-  to   = keycloak_openid_client_default_scopes.clients["argocd_cli"]
-}
-
-moved {
-  from = keycloak_openid_client_default_scopes.grafana
-  to   = keycloak_openid_client_default_scopes.clients["grafana"]
-}
-
-moved {
-  from = keycloak_openid_client_default_scopes.immich
-  to   = keycloak_openid_client_default_scopes.clients["immich"]
-}
-
-moved {
-  from = keycloak_openid_client_default_scopes.alerta
-  to   = keycloak_openid_client_default_scopes.clients["alerta"]
-}
-
-moved {
-  from = keycloak_openid_client_default_scopes.edge
-  to   = keycloak_openid_client_default_scopes.clients["edge"]
-}
-
-moved {
-  from = keycloak_openid_client_default_scopes.kubernetes
-  to   = keycloak_openid_client_default_scopes.clients["kubernetes"]
-}
-
-moved {
-  from = keycloak_openid_client_default_scopes.argo_workflows
-  to   = keycloak_openid_client_default_scopes.clients["argo_workflows"]
-}
-
-moved {
-  from = keycloak_openid_client_default_scopes.miniflux
-  to   = keycloak_openid_client_default_scopes.clients["miniflux"]
-}
-
-moved {
-  from = keycloak_openid_client_default_scopes.paperless
-  to   = keycloak_openid_client_default_scopes.clients["paperless"]
 }
 
 resource "keycloak_realm_optional_client_scopes" "homelab" {

@@ -188,11 +188,22 @@ in
       ExecStart = lib.getExe backup;
       ExecStartPost = "${pkgs.coreutils}/bin/rm -f ${stateDir}/unfinished";
       StateDirectory = "offsite-backup";
+      StateDirectoryMode = "0700";
       # a fresh, empty root each run; the snapshot mounts live in the unit's own namespace and go with it
       RuntimeDirectory = "offsite-backup";
+      RuntimeDirectoryMode = "0700";
+      # sqlite3 .backup creates 0644 files under the default umask
+      UMask = "0077";
       PrivateMounts = true;
       # the client key from mktemp never outlives the run
       PrivateTmp = true;
+      LockPersonality = true;
+      ProtectClock = true;
+      ProtectControlGroups = true;
+      ProtectHome = true;
+      ProtectKernelModules = true;
+      ProtectKernelTunables = true;
+      RestrictSUIDSGID = true;
       # a normal run takes minutes and a big upload hours; 12h still frees the next night's run
       TimeoutStartSec = "12h";
       Nice = 10;

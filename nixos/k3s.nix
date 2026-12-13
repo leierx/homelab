@@ -222,6 +222,8 @@ let
             group = "external-secrets.io";
             resources = [
               "externalsecrets"
+              "pushsecrets"
+              "secretstores"
               "clustersecretstores"
             ];
           }
@@ -355,30 +357,45 @@ in
     let
       taint = "homelab/shutting-down:NoSchedule";
       node = config.networking.hostName;
+      # minted per call so system:admin in the audit log stays break-glass-only and a long-running daemon never holds an expired cert
+      taintNode = pkgs.writeShellApplication {
+        name = "k3s-shutdown-taint-kubectl";
+        runtimeInputs = [
+          pkgs.kubectl
+          pkgs.coreutils
+          pkgs.openssl
+        ];
+        text = ''
+          tls=/var/lib/rancher/k3s/server/tls
+          kube=$(mktemp -d)
+          trap 'rm -rf "$kube"' EXIT
+          openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -subj /CN=k3s-shutdown-taint -keyout "$kube/key.pem" \
+            | openssl x509 -req -CA $tls/client-ca.crt -CAkey $tls/client-ca.key -extfile <(echo extendedKeyUsage=clientAuth) \
+              -not_after "$(date -u -d +10minutes +%Y%m%d%H%M%SZ)" -out "$kube/cert.pem"
+          kubectl --kubeconfig=/dev/null --server=https://127.0.0.1:6443 \
+            --certificate-authority=$tls/server-ca.crt \
+            --client-certificate="$kube/cert.pem" --client-key="$kube/key.pem" \
+            taint node ${node} "$@"
+        '';
+      };
       waitAndTaint = pkgs.writeShellApplication {
         name = "k3s-shutdown-taint-wait";
-        runtimeInputs = [
-          k3s
-          pkgs.systemd
-        ];
+        runtimeInputs = [ pkgs.systemd ];
         text = ''
           # "b false" means a delayed shutdown was cancelled
           while :; do
             signal=$(busctl wait org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager PrepareForShutdown)
             [ "$signal" = "b true" ] && break
           done
-          kubectl taint node ${node} ${taint} --overwrite
+          ${lib.getExe taintNode} ${taint} --overwrite
         '';
       };
       script = pkgs.writeShellApplication {
         name = "k3s-shutdown-taint";
-        runtimeInputs = [
-          k3s
-          pkgs.systemd
-        ];
+        runtimeInputs = [ pkgs.systemd ];
         text = ''
           # the taint survives the reboot in the datastore, and until it goes no Deployment pod can schedule
-          until out=$(kubectl taint node ${node} ${taint}- 2>&1) || [[ $out == *'taint "${taint}" not found'* ]]; do
+          until out=$(${lib.getExe taintNode} ${taint}- 2>&1) || [[ $out == *'taint "${taint}" not found'* ]]; do
             sleep 5
           done
           echo "$out"
@@ -391,13 +408,65 @@ in
       description = "Taint the node when shutdown starts and untaint it on boot";
       after = [ "k3s.service" ];
       wantedBy = [ "multi-user.target" ];
-      environment.KUBECONFIG = "/etc/rancher/k3s/k3s.yaml";
       serviceConfig = {
         ExecStart = lib.getExe script;
         Restart = "on-failure";
         RestartSec = "10s";
+        CapabilityBoundingSet = "";
+        LockPersonality = true;
+        NoNewPrivileges = true;
+        PrivateDevices = true;
+        PrivateTmp = true;
+        ProtectClock = true;
+        ProtectControlGroups = true;
+        ProtectHome = true;
+        ProtectHostname = true;
+        ProtectKernelLogs = true;
+        ProtectKernelModules = true;
+        ProtectKernelTunables = true;
+        ProtectSystem = "strict";
+        RestrictNamespaces = true;
+        RestrictRealtime = true;
+        RestrictSUIDSGID = true;
+        SystemCallArchitectures = "native";
       };
     };
+
+  services.k3s.manifests.k3s-shutdown-taint-rbac.content = [
+    {
+      apiVersion = "rbac.authorization.k8s.io/v1";
+      kind = "ClusterRole";
+      metadata.name = "k3s-shutdown-taint";
+      rules = [
+        {
+          apiGroups = [ "" ];
+          resources = [ "nodes" ];
+          resourceNames = [ config.networking.hostName ];
+          verbs = [
+            "get"
+            "patch"
+          ];
+        }
+      ];
+    }
+    {
+      apiVersion = "rbac.authorization.k8s.io/v1";
+      kind = "ClusterRoleBinding";
+      metadata.name = "k3s-shutdown-taint";
+      roleRef = {
+        apiGroup = "rbac.authorization.k8s.io";
+        kind = "ClusterRole";
+        name = "k3s-shutdown-taint";
+      };
+      subjects = [
+        {
+          apiGroup = "rbac.authorization.k8s.io";
+          kind = "User";
+          name = "k3s-shutdown-taint";
+        }
+      ];
+    }
+  ];
 
   # k3s.yaml is a root-only system:masters cert, so break-glass goes through doas
   environment.systemPackages =

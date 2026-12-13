@@ -20,6 +20,7 @@ jobs:
     # Renovate can't recompute Nix's vendorHash after a Go module bump
     if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'renovate/') && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-26.04
+    timeout-minutes: 20
     permissions:
       contents: write
       statuses: write
@@ -51,6 +52,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           state=success
           nix build -L --no-link .#capi-argo-bridge-image || state=failure
           gh api "repos/${GITHUB_REPOSITORY}/statuses/$(git rev-parse HEAD)" \
@@ -61,6 +63,7 @@ jobs:
     needs: vendor-hash
     if: ${{ !cancelled() && needs.vendor-hash.result != 'failure' && needs.vendor-hash.outputs.pushed != 'true' }}
     runs-on: ubuntu-26.04
+    timeout-minutes: 20
     permissions:
       contents: read
       packages: write
