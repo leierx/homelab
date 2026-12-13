@@ -475,45 +475,6 @@ resource "keycloak_client_scope_assignments" "clients" {
   optional_scopes = local.optional_client_scopes
 }
 
-removed {
-  from = keycloak_openid_client_default_scopes.clients
-  lifecycle {
-    destroy = false
-  }
-}
-
-removed {
-  from = keycloak_openid_client_default_scopes.admin_console
-  lifecycle {
-    destroy = false
-  }
-}
-
-removed {
-  from = keycloak_realm_optional_client_scopes.homelab
-  lifecycle {
-    destroy = false
-  }
-}
-
-removed {
-  from = keycloak_openid_client_optional_scopes.no_offline_access
-  lifecycle {
-    destroy = false
-  }
-}
-
-import {
-  to = keycloak_client_scope_assignments.realm
-  id = "realm/${keycloak_realm.homelab.id}"
-}
-
-import {
-  for_each = local.client_scope_targets
-  to       = keycloak_client_scope_assignments.clients[each.key]
-  id       = "client/${keycloak_realm.homelab.id}/${each.value.client_id}"
-}
-
 # Keycloak's own clients that a user can log in to
 data "keycloak_openid_client" "builtin" {
   for_each  = toset(["account", "account-console", "admin-cli", "security-admin-console"])
