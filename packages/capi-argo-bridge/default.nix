@@ -16,7 +16,7 @@ let
         in
         baseName != "default.nix";
     };
-    vendorHash = "sha256-+L/ScG7IdNa9zw2mrwZilXd4WA3BRw11KACApYfa8Z0=";
+    vendorHash = "sha256-SfC/OMWiM46dz9Yl2+fMB2fplFD0MPeSIE4kHleLa7w=";
     env.CGO_ENABLED = 0;
     ldflags = [
       "-s"
