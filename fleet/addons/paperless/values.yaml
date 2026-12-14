@@ -4,7 +4,7 @@ image:
 valkey:
   image:
     repository: docker.io/valkey/valkey
-    tag: 9.2.1-alpine
+    tag: 9.2.2-alpine
 tika:
   image:
     repository: docker.io/apache/tika
