@@ -1,6 +1,6 @@
 image:
   repository: docker.io/opencloudeu/opencloud-rolling
-  tag: 9.2.0
+  tag: 9.3.0
 url: ""
 oidc:
   issuer: ""
