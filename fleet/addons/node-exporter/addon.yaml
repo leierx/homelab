@@ -6,7 +6,7 @@ helm:
   repoURL: ghcr.io/prometheus-community/charts
   chart: prometheus-node-exporter
   # renovate: datasource=docker depName=ghcr.io/prometheus-community/charts/prometheus-node-exporter
-  targetRevision: 6.0.0
+  targetRevision: 6.0.1
 managedNamespaceMetadata:
   labels:
     pod-security.kubernetes.io/enforce: privileged
