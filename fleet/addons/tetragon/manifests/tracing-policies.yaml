@@ -18,14 +18,14 @@ spec:
         - {index: 0, type: linux_binprm}
         - {index: 0, type: uint64, resolve: file.f_inode.i_sb.s_magic}
       selectors:
-        # the image is overlayfs; a volume, tmpfs or memfd is not. CNPG runs a binary it copied into an emptyDir,
-        # and the tofu job runs the providers it downloads
+        # the image is overlayfs; a volume, tmpfs or memfd is not. CNPG runs binaries it copied into an emptyDir
+        # (/controller/manager and, during pg_upgrade, /controller/old/), and the tofu job runs downloaded providers
         - matchBinaries:
             - {operator: NotPrefix, values: [/nix/store/]}
           matchArgs:
             - {args: [1], operator: NotEqual, values: ["2035054128"]}
             - {args: [0], operator: NotEqual, values: [/controller/manager]}
-            - {args: [0], operator: NotPrefix, values: [/work/.terraform/providers/]}
+            - {args: [0], operator: NotPrefix, values: [/controller/old/, /work/.terraform/providers/]}
           matchActions:
             - {action: Override, argError: -1}
             - {action: Post, imaHash: true}
@@ -78,12 +78,13 @@ spec:
             - {args: [0], operator: Equal, values: [/run/s6/basedir/bin/init]}
           matchActions:
             - {action: NoPost}
-        # the image is overlayfs; a volume, tmpfs or memfd is not. CNPG (paperless-db) runs a binary it copied into an emptyDir
+        # the image is overlayfs; a volume, tmpfs or memfd is not. CNPG (paperless-db) runs binaries copied into an emptyDir
         - matchBinaries:
             - {operator: NotPrefix, values: [/nix/store/]}
           matchArgs:
             - {args: [1], operator: NotEqual, values: ["2035054128"]}
             - {args: [0], operator: NotEqual, values: [/controller/manager]}
+            - {args: [0], operator: NotPrefix, values: [/controller/old/]}
           matchActions:
             - {action: Override, argError: -1}
             - {action: Post, imaHash: true}
