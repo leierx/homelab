@@ -14,10 +14,8 @@ spec:
     extensions:
       - name: vchord
         image:
-          # renovate: datasource=docker depName=ghcr.io/tensorchord/vchord-scratch versioning=regex:^pg18-v(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$
-          reference: ghcr.io/tensorchord/vchord-scratch:pg18-v1.1.1
-        dynamic_library_path: [/usr/lib/postgresql/18/lib]
-        extension_control_path: [/usr/share/postgresql/18]
+          # renovate: datasource=docker depName=ghcr.io/pgsty/cnpg/vchord versioning=regex:^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)-18$
+          reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-18
   bootstrap:
     initdb:
       database: immich
@@ -42,8 +40,8 @@ spec:
   extensions:
     - name: vector
     - name: vchord
-      # renovate: datasource=docker depName=ghcr.io/tensorchord/vchord-scratch extractVersion=^pg18-v(?<version>\d+\.\d+\.\d+)$
-      version: "1.1.1"
+      # renovate: datasource=docker depName=ghcr.io/pgsty/cnpg/vchord extractVersion=^(?<version>\d+\.\d+\.\d+)-18$
+      version: "1.5.0"
     - name: cube
     - name: earthdistance
     - name: pg_trgm
