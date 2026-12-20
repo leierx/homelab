@@ -46,7 +46,7 @@
     },
     {
       description: 'The vchord image and the immich Database extension version must move together, and Immich supports only some vchord versions',
-      matchDepNames: ['ghcr.io/tensorchord/vchord-scratch'],
+      matchDepNames: ['ghcr.io/pgsty/cnpg/vchord'],
       groupName: 'vchord',
       automerge: false,
       labels: ['dependencies', 'needs-review'],

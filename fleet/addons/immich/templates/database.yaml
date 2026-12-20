@@ -8,14 +8,14 @@ metadata:
 spec:
   instances: 1
   # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie
   postgresql:
     shared_preload_libraries: [vchord]
     extensions:
       - name: vchord
         image:
-          # renovate: datasource=docker depName=ghcr.io/pgsty/cnpg/vchord versioning=regex:^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)-18$
-          reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-18
+          # renovate: datasource=docker depName=ghcr.io/pgsty/cnpg/vchord versioning=regex:^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)-19$
+          reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-19
   bootstrap:
     initdb:
       database: immich
@@ -40,7 +40,7 @@ spec:
   extensions:
     - name: vector
     - name: vchord
-      # renovate: datasource=docker depName=ghcr.io/pgsty/cnpg/vchord extractVersion=^(?<version>\d+\.\d+\.\d+)-18$
+      # renovate: datasource=docker depName=ghcr.io/pgsty/cnpg/vchord extractVersion=^(?<version>\d+\.\d+\.\d+)-19$
       version: "1.5.0"
     - name: cube
     - name: earthdistance

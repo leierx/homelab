@@ -7,11 +7,5 @@
       matchDepNames: ['ghcr.io/prometheus-community/charts/prometheus-smartctl-exporter'],
       allowedVersions: '<0.18.0',
     },
-    {
-      description: 'Immich needs vchord, which has no PostgreSQL 19 build yet; CNPG reuses the same extension image as the major-upgrade target (also exempt /controller/old/ in Tetragon tripwire-exec before pg_upgrade)',
-      matchFileNames: ['fleet/addons/immich/**'],
-      matchDepNames: ['ghcr.io/cloudnative-pg/postgresql'],
-      allowedVersions: '<19',
-    },
   ],
 }
