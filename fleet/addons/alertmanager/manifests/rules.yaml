@@ -8,7 +8,6 @@ spec:
   groups:
     - name: alertmanager
       rules:
-        # each channel reports the other: a failed email shows in Alerta, an Alerta failure arrives by email
         - alert: AlertmanagerEmailFailing
           expr: sum(increase(alertmanager_notifications_failed_total{receiver_name=~"email|email-event"}[15m])) > 0
           labels:
@@ -17,14 +16,6 @@ spec:
             instance: alertmanager/email
           annotations:
             summary: 'A critical alert could not be emailed: check the Alertmanager log for the SMTP error.'
-        - alert: AlertmanagerAlertaFailing
-          expr: sum(increase(alertmanager_notifications_failed_total{receiver_name="alerta"}[15m])) > 0
-          labels:
-            severity: critical
-            kind: event
-            instance: alertmanager/alerta
-          annotations:
-            summary: 'Alertmanager failed to deliver a notification to Alerta. Check its webhook and Alerta''s status.'
         # a counter starts existing at its first increment, which increase() can't see; the `unless … offset` half catches a series that has just appeared
         - alert: AlertmanagerAlertsLimited
           expr: sum by (alertname) (increase(alertmanager_alerts_limited_total[15m])) > 0 or sum by (alertname) (alertmanager_alerts_limited_total unless alertmanager_alerts_limited_total offset 15m)

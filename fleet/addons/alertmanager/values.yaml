@@ -1,7 +1,7 @@
 automountServiceAccountToken: false
 config:
   route:
-    receiver: alerta
+    receiver: 'null'
     group_by: [alertname]
     group_wait: 10s
     group_interval: 1m
@@ -9,18 +9,14 @@ config:
     routes:
       - receiver: email-event
         matchers: ['severity="critical"', 'kind="event"']
-        continue: true
       - receiver: email
         matchers: ['severity="critical"', 'kind!="event"']
-        continue: true
-      # Alerta keeps one record per alert, so a group only makes it re-post every member on each change
-      - receiver: alerta
-        group_by: ['...']
   # one Argo CD outage shouldn't raise an alert per Application
   inhibit_rules:
     - source_matchers: ['alertname="WorkloadReplicasUnavailable"', 'namespace="argocd"']
       target_matchers: ['alertname=~"ArgoCDApp(RenderFailing|SyncStuck|Unhealthy)"']
   receivers:
+    - name: 'null'
     - name: email
       email_configs:
         - to: larssmitheier@protonmail.com
@@ -30,15 +26,10 @@ config:
       email_configs:
         - to: larssmitheier@protonmail.com
           send_resolved: false
-    - name: alerta
-      webhook_configs:
-        - url: http://alerta.alerta.svc:8080/api/webhooks/prometheus
-          http_config:
-            authorization: {type: Key, credentials_file: /etc/alertmanager-secrets/alerta-api-key}
-# receiver_name on the notification metrics, so a failed Alerta delivery can alert; alertname on the limited count, to name a storm
+# receiver_name on notification metrics so failed email delivery can alert; alertname on the limited count to name a storm
 extraArgs:
   enable-feature: receiver-name-in-metrics,alert-names-in-metrics
-  # an alert storm keeps the first 200 of a name and drops the rest, so Alerta and email aren't flooded
+  # an alert storm keeps the first 200 of a name and drops the rest, so email isn't flooded
   alerts.per-alertname-limit: 200
 extraSecretMounts:
   - {name: secrets, mountPath: /etc/alertmanager-secrets, secretName: alertmanager, readOnly: true}

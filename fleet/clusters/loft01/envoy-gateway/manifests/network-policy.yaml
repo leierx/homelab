@@ -11,9 +11,6 @@ spec:
     # in-cluster OIDC clients reaching auth.skinke.net via CoreDNS split-horizon
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: alerta
-            app.kubernetes.io/name: alerta
-        - matchLabels:
             k8s:io.kubernetes.pod.namespace: argocd
             app.kubernetes.io/name: argocd-server
         - matchLabels:
@@ -136,12 +133,6 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: argocd
             app.kubernetes.io/name: argocd-server
-      toPorts:
-        - ports: [{port: "8080", protocol: TCP}]
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: alerta
-            app.kubernetes.io/name: alerta
       toPorts:
         - ports: [{port: "8080", protocol: TCP}]
     - toEndpoints:

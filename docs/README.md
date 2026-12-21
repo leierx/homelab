@@ -146,7 +146,7 @@ appends to `/etc/hosts`.
     (`immich.skinke.net`), Miniflux (`rss.skinke.net`), OpenCloud
     (`opencloud.skinke.net`), and Jellyfin
     (`jellyfin.skinke.net`, from the private repo).
-  - `wg` (WireGuard `10.0.0.1` only): Alerta (`alerta.skinke.net`), Argo CD
+  - `wg` (WireGuard `10.0.0.1` only): Argo CD
     (`argocd.skinke.net`), Grafana (`metrics.skinke.net`), Paperless-ngx
     (`paperless.skinke.net`), and the Keycloak
     admin console (`https://keycloak.skinke.net/admin/homelab/console/`).
@@ -155,7 +155,7 @@ appends to `/etc/hosts`.
     for a Local Network Access permission when they are).
   - Both `edge` and `wg` attach `SecurityPolicy/oidc` and
     `ClientTrafficPolicy/default` at the `Gateway` level, so every HTTPS route
-    (other than Keycloak, Immich, OpenCloud, Alerta, and routes with their own
+    (other than Keycloak, Immich, OpenCloud, and routes with their own
     `SecurityPolicy`, such as Jellyfin's) is gated by Envoy's OIDC login (`/_envoy/callback`)
     and receives standard security headers automatically. New web apps only need
     their `Certificate`, `ListenerSet`, `HTTPRoute`, and `https://<host>/_envoy/callback`

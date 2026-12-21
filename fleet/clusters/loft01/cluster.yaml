@@ -1,7 +1,6 @@
 managedBy: self
 addons:
   admission: true
-  alerta: true
   alertmanager: true
   alloy-events: true
   alloy-logs: true

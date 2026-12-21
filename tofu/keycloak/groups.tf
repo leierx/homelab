@@ -8,7 +8,6 @@ resource "keycloak_role" "homelab_access" {
 locals {
   # each app's groups, named <app>-<role> after the app's own roles
   app_groups = {
-    alerta     = ["admin", "user", "guest"]
     argocd     = ["admin", "operator", "readonly"]
     grafana    = ["admin", "editor", "viewer"]
     immich     = ["admin", "user"]

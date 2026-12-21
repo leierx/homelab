@@ -28,12 +28,6 @@ variable "immich_client_secret" {
   ephemeral = true
 }
 
-variable "alerta_client_secret" {
-  type      = string
-  sensitive = true
-  ephemeral = true
-}
-
 variable "edge_client_secret" {
   type      = string
   sensitive = true

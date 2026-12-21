@@ -15,9 +15,8 @@
       "9.9.9.9#dns.quad9.net"
       "149.112.112.112#dns.quad9.net"
     ];
-    # the wg Gateway for the host and WireGuard peers; resolved answers these as CNAMEs to alerta, which clients follow
+    # the wg Gateway for the host and WireGuard peers
     extraHosts = ''
-      10.0.0.1 alerta.skinke.net
       10.0.0.1 argocd.skinke.net
       10.0.0.1 keycloak.skinke.net
       10.0.0.1 metrics.skinke.net

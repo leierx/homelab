@@ -22,7 +22,6 @@ locals {
     grafana    = keycloak_openid_client.grafana
     immich     = keycloak_openid_client.immich
     jellyfin   = keycloak_openid_client.jellyfin
-    alerta     = keycloak_openid_client.alerta
     edge       = keycloak_openid_client.edge
     kubernetes = keycloak_openid_client.kubernetes
     miniflux   = keycloak_openid_client.miniflux
@@ -38,7 +37,6 @@ locals {
 
   # the client that holds each app's roles (groups.tf); the app's other clients read them from it
   role_clients = {
-    alerta     = "alerta"
     argocd     = "argocd"
     grafana    = "grafana"
     immich     = "immich"
@@ -69,7 +67,6 @@ locals {
       grafana    = "grafana"
       immich     = "immich"
       jellyfin   = "jellyfin"
-      alerta     = "alerta"
       edge       = "edge"
       kubernetes = "kubernetes"
       miniflux   = "miniflux"
@@ -181,26 +178,6 @@ resource "keycloak_openid_user_attribute_protocol_mapper" "immich_quota" {
   add_to_id_token     = true
   add_to_access_token = true
   add_to_userinfo     = true
-}
-
-resource "keycloak_openid_client" "alerta" {
-  realm_id  = keycloak_realm.homelab.id
-  client_id = "alerta"
-  name      = "alerta"
-  enabled   = true
-  base_url  = "https://alerta.skinke.net"
-
-  access_type                  = "CONFIDENTIAL"
-  client_secret_wo             = var.alerta_client_secret
-  client_secret_wo_version     = "2"
-  standard_flow_enabled        = true
-  direct_access_grants_enabled = false
-  implicit_flow_enabled        = false
-  service_accounts_enabled     = false
-  full_scope_allowed           = false
-
-  valid_redirect_uris = ["https://alerta.skinke.net/*"]
-  web_origins         = ["https://alerta.skinke.net"]
 }
 
 # Envoy Gateway's login in front of the edge and wg Gateways (SecurityPolicy oidc); not an app

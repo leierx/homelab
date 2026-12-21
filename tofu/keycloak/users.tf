@@ -30,7 +30,6 @@ resource "keycloak_user_groups" "leier" {
   user_id  = keycloak_user.leier.id
   group_ids = [
     for group in [
-      "alerta-admin",
       "argocd-admin",
       "grafana-admin",
       "immich-admin",

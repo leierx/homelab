@@ -10,22 +10,21 @@ How metrics, logs and alerts work on `loft01`. Everything here is an addon in
  kubelet, cAdvisor, API server (Alloy scrape) ┤
                                               ▼
                                 alloy-metrics ──remote write──▶ mimir ◀──query── grafana
-                                     │                           │ ruler
-                       syncs PrometheusRules                     ▼
-                       (fleet.io/ruler: mimir)             alertmanager ──webhook──▶ alerta
-                                                                 ▲
- pod logs, audit log, host journal ─▶ alloy-logs ──┐             │
- Kubernetes events ─▶ alloy-events ────────────────┴─▶ loki ─────┘ ruler
+                                     │                           ▲ │ ruler
+                       syncs PrometheusRules            ALERTS   │ ▼
+                       (fleet.io/ruler: mimir)     remote write  │ alertmanager ──SMTP──▶ email
+                                                                 │ ▲
+ pod logs, audit log, host journal ─▶ alloy-logs ──┐             │ │
+ Kubernetes events ─▶ alloy-events ────────────────┴─▶ loki ─────┴─┘ ruler
                        syncs PrometheusRules (fleet.io/ruler: loki)
 ```
 
 | Addon | Namespace | Role |
 |---|---|---|
-| `mimir` | `monitoring` | Metrics TSDB and rule evaluation. One StatefulSet running `-target=all` (upstream's monolithic mode) on a filesystem volume, 90 days of retention. |
-| `loki` | `monitoring` | Logs and log-based rules, single binary, 30 days. |
-| `alertmanager` | `monitoring` | Routes every alert to Alerta, and emails `severity="critical"` alerts over SMTP. |
-| `alerta` | `alerta` | Keeps alert history, acknowledgements and notes (180 days, CloudNativePG). |
-| `grafana` | `monitoring` | Dashboards only. Holds no alert rules and nothing that can't be rebuilt from git. |
+| `mimir` | `monitoring` | Metrics TSDB, metric rule evaluation, and 90-day `ALERTS` history from both rulers. One StatefulSet running `-target=all` (upstream's monolithic mode) on a filesystem volume. |
+| `loki` | `monitoring` | Logs and log-based rules, single binary, 30 days; remote-writes `ALERTS` series to Mimir. |
+| `alertmanager` | `monitoring` | Emails `severity="critical"` alerts over SMTP and serves active alerts/silences to Grafana. |
+| `grafana` | `monitoring` | Dashboards (including Alert History) and Alertmanager UI/silences. Holds no alert rules and nothing that can't be rebuilt from git. |
 | `alloy-metrics` | `telemetry` | Scrapes everything into Mimir and syncs the Mimir rules. |
 | `alloy-logs` | `telemetry` | DaemonSet: pod logs, the API server audit log, the host journal. |
 | `alloy-events` | `telemetry` | One replica: Kubernetes events, and syncs the Loki rules. |
@@ -36,8 +35,7 @@ Alloy is the only agent. Nothing depends on a vendor chart: each component is
 installed on its own from its upstream chart. The exceptions are `mimir`, a
 local chart around upstream's single-binary mode (the official
 `mimir-distributed` chart is microservices-only and needs object storage),
-`alerta`, a local chart around its upstream image, and the exporters'
-ServiceMonitors, which come from their charts.
+and the exporters' ServiceMonitors, which come from their charts.
 
 ## Metrics
 
@@ -116,11 +114,10 @@ An addon with rules must depend on `prometheus-operator-crds`.
 
 Conventions:
 
-- `severity` is `informational`, `warning` or `critical`; Alerta maps it as is.
+- `severity` is `informational`, `warning` or `critical`.
 - `instance` is set on every rule and names **what** is wrong
-  (`'{{ $labels.namespace }}/{{ $labels.pod }}'`). Alerta uses it as the
-  resource and de-duplicates on resource plus alert name, so without it
-  different pods collapse into one alert.
+  (`'{{ $labels.namespace }}/{{ $labels.pod }}'`), so the Alert History
+  dashboard and Alertmanager keep separate instances distinct.
 - Counters start existing at their first increment, which `increase()` can't
   see. The rules that watch such counters use
   `... or ... unless ... offset 10m`. On a fresh Mimir those fire for the first
@@ -132,21 +129,18 @@ Conventions:
 
 ### Where alerts go
 
-`mimir` and `loki` post to `alertmanager`, which sends every alert to Alerta
-as a webhook (`/api/webhooks/prometheus`) with the API key from
-`ExternalSecret/alertmanager`, and emails `severity="critical"` alerts over
-SMTP submission (`587`) via a free relay configured in
-`fleet/clusters/loft01/alertmanager/values.yaml` (ISP blocks outbound port 25).
-Alerta is the history: it shows what fired when, with notes and
-acknowledgements. Mimir's ruler also writes `ALERTS` and `ALERTS_FOR_STATE`
-series back, so Grafana can chart and count past alerts.
+`mimir` and `loki` post active alerts to `alertmanager`, which emails
+`severity="critical"` alerts over SMTP submission (`587`) via a free relay
+configured in `fleet/clusters/loft01/alertmanager/values.yaml` (ISP blocks
+outbound port 25). Both Mimir's ruler and Loki's ruler (via `ruler.remote_write`)
+write `ALERTS` and `ALERTS_FOR_STATE` series into Mimir (90-day retention), which
+backs the **Alert History** dashboard in Grafana (`Platform / Alert History`).
 
-Email groups by `alertname`; Alerta gets each alert on its own
-(`group_by: ['...']`), including resolutions. Critical events (`kind: event`)
-skip resolved email because only their lookback window expired. Other critical
-alerts also mail on recovery. The 4-hour repeat interval applies to unchanged
-firing groups, not to new incidents. Failed logins and temporary lockouts stay
-warnings because anyone reaching the login form can cause them.
+Email groups by `alertname`. Critical events (`kind: event`) skip resolved email
+because only their lookback window expired. Other critical alerts also mail on
+recovery. The 4-hour repeat interval applies to unchanged firing groups, not to
+new incidents. Failed logins and temporary lockouts stay warnings because anyone
+reaching the login form can cause them.
 
 Email links need WireGuard. Grafana shows Alertmanager groups and opens the
 rule expression in Explore. Loki generates Explore links directly; the email
@@ -159,15 +153,12 @@ raise `RuleEvaluationFailing`. Alertmanager keeps at most 200 active alerts per
 alert name (`--alerts.per-alertname-limit`) and drops the rest, which raises
 `AlertmanagerAlertsLimited`.
 
-To stop the repeats, silence the alert in Grafana (Alerting, Silences, with
-the `Alertmanager` datasource). Acknowledging it in Alerta doesn't: the disabled
-`prometheus` plugin in the `alerta-web` image still calls Alertmanager's v1
-API, which Alertmanager has removed.
+To stop repeats, silence the alert in Grafana (Alerting, Silences, with the
+`Alertmanager` datasource).
 
-`AlertmanagerAlertaFailing` (critical) fires when Alerta can't be reached (and
-lands by email), and `AlertmanagerEmailFailing` (warning) fires when SMTP
-delivery fails (and lands in Alerta). Both read `receiver_name`, which
-Alertmanager only adds with `--enable-feature=receiver-name-in-metrics`.
+`AlertmanagerEmailFailing` (warning) fires when SMTP delivery fails; it reads
+`receiver_name`, which Alertmanager adds with
+`--enable-feature=receiver-name-in-metrics`.
 
 Nothing alerts if the whole stack is down.
 
@@ -270,7 +261,7 @@ Deployment for Loki).
 **Data.** Mimir, Loki, Grafana and Alertmanager each have a PVC.
 Grafana's and Alertmanager's are marked `Delete=false,Prune=false`; Mimir's and
 Loki's come from StatefulSet volume claim templates, which Argo CD doesn't own
-and so never prunes. Alerta's database is a CloudNativePG volume. The metrics,
+and so never prunes. The metrics,
 logs and silences can be rebuilt, so losing them costs history only: Mimir,
 Loki and Alertmanager are on `zfs-ephemeral` (no zrepl snapshots, no off-site
 backup), Grafana on `zfs`, which gets both.

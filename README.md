@@ -38,8 +38,8 @@ no helper scripts or CI in the rendering path. Design principles are in
 - **Observability.** `alloy-metrics` scrapes every ServiceMonitor and PodMonitor into
   `mimir`; `alloy-logs` and `alloy-events` ship pod, audit and event logs to `loki`.
   Alerts are `PrometheusRule`s next to the addon they watch (`fleet.io/ruler: mimir|loki`),
-  evaluated by the Mimir and Loki rulers, routed by `alertmanager` to `alerta`, and
-  shown in `grafana`.
+  evaluated by the Mimir and Loki rulers, routed by `alertmanager` (critical over
+  SMTP), and shown with history in `grafana`.
 
 ## Repository layout
 
