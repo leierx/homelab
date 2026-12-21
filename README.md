@@ -11,7 +11,7 @@ no helper scripts or CI in the rendering path. Design principles are in
 - 2 × Intel Xeon E5-2690 v3 (48 threads), 503 GiB RAM.
 - 1 TB NVMe for the OS (ESP + ext4 root), eight 900 GB SAS disks in four
   2-way mirrors (one ZFS pool, `tank`).
-- iLO watchdog, SMART tests, ZFS scrubs and trim; see `nixos/hardware.nix`
+- iLO watchdog, SMART tests, ZFS scrubs and NVMe `fstrim`; see `nixos/hardware.nix`
   and `nixos/disko.nix`.
 
 ## How it fits together
@@ -25,8 +25,8 @@ no helper scripts or CI in the rendering path. Design principles are in
   cluster (`addon < cluster`). Each Argo CD instance runs a Cluster
   Generator `ApplicationSet` (`fleet`) that renders the `/fleet` Helm chart per
   cluster: one Multi-Source `Application` per addon, with dependencies turned
-  into sync waves. Bootstrap is 3 manual commands: apply `cilium`, apply
-  `argocd`, and apply the in-cluster Secret and root `ApplicationSet`. See
+  into sync waves. Bootstrap is 3 manual steps: apply `admission` and `cilium`,
+  apply `argocd`, and apply the in-cluster Secret and root `ApplicationSet`. See
   [fleet/README.md](fleet/README.md).
 - **Edge.** Envoy Gateway terminates TLS on two Gateways: `edge` (NodePort
   30080/30443) and `wg` (`10.0.0.1` on WireGuard).
