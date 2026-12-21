@@ -16,7 +16,7 @@ gotenberg:
 tessdata:
   image:
     repository: ghcr.io/leierx/tessdata
-    tag: 0.1.10
+    tag: 0.1.12
 url: ""
 timeZone: UTC
 # main language first
