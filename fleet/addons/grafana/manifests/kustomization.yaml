@@ -2,7 +2,6 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - network-policy.yaml
-  - rbac.yaml
   - rules.yaml
   - secrets.yaml
 # grafana.com dashboards, vendored so Grafana starts without internet; refresh them with the command in docs/monitoring.md

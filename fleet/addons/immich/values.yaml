@@ -28,8 +28,6 @@ immich:
             env:
               DB_URL: {valueFrom: {secretKeyRef: {name: immich-db-app, key: uri}}}
               IMMICH_ALLOW_SETUP: "false"
-              # v3.4.2 defaults to ::, which breaks @opentelemetry/exporter-prometheus's URL builder (http://:::8081/)
-              IMMICH_HOST: "0.0.0.0"
               TZ: Europe/Oslo
             resources: {requests: {cpu: 500m, memory: 1Gi}, limits: {memory: 8Gi}}
   machine-learning:
