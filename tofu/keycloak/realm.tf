@@ -49,8 +49,114 @@ resource "keycloak_realm_events" "homelab" {
   events_listeners = ["jboss-logging"]
 }
 
-# Keycloak's defaults without offline_access: no client asks for offline tokens
+# drop offline_access and account console roles (account console is closed; self-service uses kc_action)
 resource "keycloak_default_roles" "homelab" {
   realm_id      = keycloak_realm.homelab.id
-  default_roles = ["uma_authorization", "account/view-profile", "account/manage-account"]
+  default_roles = ["uma_authorization"]
+}
+
+# explicit user profile so Keycloak keeps admin-managed attributes like immich_quota while blocking unmanaged ones
+resource "keycloak_realm_user_profile" "homelab" {
+  realm_id                   = keycloak_realm.homelab.id
+  unmanaged_attribute_policy = "DISABLED"
+
+  attribute {
+    name         = "username"
+    display_name = "$${username}"
+    permissions {
+      view = ["admin", "user"]
+      edit = ["admin"]
+    }
+    validator {
+      name = "length"
+      config = {
+        min = "3"
+        max = "255"
+      }
+    }
+    validator {
+      name = "username-prohibited-characters"
+    }
+    validator {
+      name = "up-username-not-idn-homograph"
+    }
+  }
+
+  attribute {
+    name               = "email"
+    display_name       = "$${email}"
+    required_for_roles = ["user"]
+    permissions {
+      view = ["admin", "user"]
+      edit = ["admin"]
+    }
+    validator {
+      name = "email"
+    }
+    validator {
+      name = "length"
+      config = {
+        max = "255"
+      }
+    }
+  }
+
+  attribute {
+    name               = "firstName"
+    display_name       = "$${firstName}"
+    required_for_roles = ["user"]
+    permissions {
+      view = ["admin", "user"]
+      edit = ["admin"]
+    }
+    validator {
+      name = "length"
+      config = {
+        max = "255"
+      }
+    }
+    validator {
+      name = "person-name-prohibited-characters"
+    }
+  }
+
+  attribute {
+    name               = "lastName"
+    display_name       = "$${lastName}"
+    required_for_roles = ["user"]
+    permissions {
+      view = ["admin", "user"]
+      edit = ["admin"]
+    }
+    validator {
+      name = "length"
+      config = {
+        max = "255"
+      }
+    }
+    validator {
+      name = "person-name-prohibited-characters"
+    }
+  }
+
+  attribute {
+    name         = "immich_quota"
+    display_name = "Immich storage quota (GiB)"
+    permissions {
+      view = ["admin"]
+      edit = ["admin"]
+    }
+    validator {
+      name = "integer"
+      config = {
+        min = "-1"
+      }
+    }
+  }
+
+  group {
+    name                = "user-metadata"
+    display_header      = "User metadata"
+    display_description = "Attributes, which refer to user metadata"
+  }
 }

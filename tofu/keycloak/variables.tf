@@ -73,6 +73,7 @@ variable "extra_users" {
     groups                   = list(string)
     enabled                  = optional(bool, true)
     initial_password_version = optional(string, "1")
+    immich_quota_gib         = optional(number)
   }))
   default = {}
 }

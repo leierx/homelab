@@ -190,8 +190,9 @@ stay out of the public repository: `ConfigMap/keycloak-tofu-vars` passes
 
 1. In `homelab-private/fleet/manifests/keycloak.yaml`, add the user to
    `TF_VAR_extra_users` in `ConfigMap/keycloak-tofu-vars` (`first_name`,
-   `last_name`, `email`, and `groups` from `app_groups` in
-   `tofu/keycloak/groups.tf`, e.g. `["immich-user"]`), and add a
+   `last_name`, `email`, `groups` from `app_groups` in
+   `tofu/keycloak/groups.tf`, e.g. `["immich-user"]`, and `immich_quota_gib`
+   for Immich users — `-1` unlimited, omitted defaults to `0` GiB), and add a
    `PushSecret/user-<username>` using `Password/user-password` (`IfNotExists`)
    targeting `homelab/keycloak/users` property `<username>`.
 2. Push to `homelab-private`, wait for Argo CD to sync `PushSecret` and
@@ -207,8 +208,8 @@ stay out of the public repository: `ConfigMap/keycloak-tofu-vars` passes
    ```
 4. On first login (e.g. `https://immich.skinke.net`, web or mobile app),
    Keycloak forces a permanent password (≥16 chars) and WebAuthn/passkey
-   registration, and the app creates their account from OIDC claims (for Immich,
-   set a storage quota in the admin UI if wanted).
+   registration, and the app creates their account from OIDC claims (Immich
+   syncs `immich_quota_gib` on registration and every subsequent login).
 
 **Change access:** edit `groups` in `TF_VAR_extra_users`, push, and run the
 reconcile Job (or wait for the hourly CronJob).

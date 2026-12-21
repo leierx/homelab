@@ -15,12 +15,13 @@ spec:
       engineVersion: v2
       data:
         immich-config.yaml: |
-          # only SSO: Keycloak client immich, accounts created at first login, admin from the immich_role claim
+          # only SSO: Keycloak client immich, accounts created at first login, admin from immich_role, quota from immich_quota (0 = fail-closed)
           oauth:
             enabled: true
             issuerUrl: https://auth.skinke.net/realms/homelab
             clientId: immich
             clientSecret: {{ .oidc_client_secret | quote }}
+            defaultStorageQuota: 0
             autoLaunch: true
           passwordLogin:
             enabled: false

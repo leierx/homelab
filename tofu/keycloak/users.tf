@@ -6,6 +6,11 @@ resource "keycloak_user" "leier" {
   last_name      = "Smith Eier"
   email          = "larssmitheier@protonmail.com"
   email_verified = true
+  attributes = {
+    immich_quota = "-1"
+  }
+
+  depends_on = [keycloak_realm_user_profile.homelab]
 
   # written once at creation; bump value_wo_version to reset it
   initial_password {
@@ -49,6 +54,11 @@ resource "keycloak_user" "extra" {
   last_name      = each.value.last_name
   email          = each.value.email
   email_verified = true
+  attributes = each.value.immich_quota_gib != null ? {
+    immich_quota = tostring(each.value.immich_quota_gib)
+  } : {}
+
+  depends_on = [keycloak_realm_user_profile.homelab]
 
   # written once at creation; bump initial_password_version to reset it
   initial_password {

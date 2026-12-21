@@ -170,6 +170,19 @@ resource "keycloak_openid_client" "immich" {
   ]
 }
 
+# Immich syncs per-user storage quotas (GiB; -1 = unlimited) from this claim on every login
+resource "keycloak_openid_user_attribute_protocol_mapper" "immich_quota" {
+  realm_id            = keycloak_realm.homelab.id
+  client_id           = keycloak_openid_client.immich.id
+  name                = "immich_quota"
+  user_attribute      = "immich_quota"
+  claim_name          = "immich_quota"
+  claim_value_type    = "long"
+  add_to_id_token     = true
+  add_to_access_token = true
+  add_to_userinfo     = true
+}
+
 resource "keycloak_openid_client" "alerta" {
   realm_id  = keycloak_realm.homelab.id
   client_id = "alerta"
@@ -417,11 +430,11 @@ locals {
     {
       account = {
         client_id      = data.keycloak_openid_client.builtin["account"].id
-        default_scopes = local.default_client_scopes
+        default_scopes = concat(local.default_client_scopes, [keycloak_openid_client_scope.access["keycloak"].name])
       }
       account-console = {
         client_id      = data.keycloak_openid_client.builtin["account-console"].id
-        default_scopes = local.default_client_scopes
+        default_scopes = concat(local.default_client_scopes, [keycloak_openid_client_scope.access["keycloak"].name])
       }
       admin-cli = {
         client_id      = data.keycloak_openid_client.builtin["admin-cli"].id
