@@ -76,6 +76,10 @@ metadata:
   name: gateway-routes-and-listeners
 spec:
   failurePolicy: Fail
+  # a route or ListenerSet being deleted only loses finalizers; blocking that leaves it stuck
+  matchConditions:
+    - name: not-deleting
+      expression: "!has(object.metadata.deletionTimestamp)"
   matchConstraints:
     resourceRules:
       - apiGroups: [gateway.networking.k8s.io]
