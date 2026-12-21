@@ -7,8 +7,11 @@ config:
     group_interval: 1m
     repeat_interval: 4h
     routes:
+      - receiver: email-event
+        matchers: ['severity="critical"', 'kind="event"']
+        continue: true
       - receiver: email
-        matchers: ['severity="critical"']
+        matchers: ['severity="critical"', 'kind!="event"']
         continue: true
       # Alerta keeps one record per alert, so a group only makes it re-post every member on each change
       - receiver: alerta
@@ -22,6 +25,11 @@ config:
       email_configs:
         - to: larssmitheier@protonmail.com
           send_resolved: true
+    # pulse alerts auto-resolve when their lookback window slides past, so a resolved email adds no signal
+    - name: email-event
+      email_configs:
+        - to: larssmitheier@protonmail.com
+          send_resolved: false
     - name: alerta
       webhook_configs:
         - url: http://alerta.alerta.svc:8080/api/webhooks/prometheus

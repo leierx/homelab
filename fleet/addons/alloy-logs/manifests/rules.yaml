@@ -11,7 +11,8 @@ spec:
         - alert: AdminKubeconfigUsed
           expr: sum(count_over_time({job="kube-audit"} | json | user_username="system:admin" [5m])) > 0
           labels:
-            severity: warning
+            severity: critical
+            kind: event
             instance: system:admin
           annotations:
             summary: "The host's system:masters certificate was used: break-glass, or someone who shouldn't have it."
@@ -19,14 +20,16 @@ spec:
           expr: sum by (user_username, objectRef_resource, objectRef_name) (count_over_time({job="kube-audit"} | json | objectRef_apiGroup="rbac.authorization.k8s.io" | verb=~"create|update|patch|delete" | user_username!~"system:serviceaccount:.*|system:k3s-supervisor" | requestURI!~".*dryRun=All.*" [5m])) > 0
           labels:
             severity: warning
+            kind: event
             instance: '{{ $labels.user_username }}: {{ $labels.objectRef_resource }}/{{ $labels.objectRef_name }}'
           annotations:
             summary: A role or binding was created, changed or deleted by something other than a ServiceAccount.
         - alert: SecretReadByPerson
-          expr: sum by (user_username, objectRef_namespace, objectRef_name) (count_over_time({job="kube-audit"} | json | user_username=~"oidc:.*" | objectRef_resource="secrets" [5m])) > 0
+          expr: sum by (user_username, objectRef_namespace, objectRef_name) (count_over_time({job="kube-audit"} | json | user_username=~"oidc:.*" | objectRef_resource="secrets" | verb=~"get|list" | responseStatus_code="200" [5m])) > 0
           labels:
             severity: informational
-            instance: '{{ $labels.user_username }}: {{ $labels.objectRef_namespace }}/{{ $labels.objectRef_name }}'
+            kind: event
+            instance: '{{ $labels.user_username }}: {{ or $labels.objectRef_namespace "*" }}/{{ or $labels.objectRef_name "*" }}'
           annotations:
             summary: Someone logged in through Keycloak read a Secret.
         # Argo CD syncs these on every change and ESO rewrites ExternalSecret status; anything else is a ServiceAccount reaching past its own app
@@ -34,6 +37,7 @@ spec:
           expr: sum by (user_username, objectRef_apiGroup, objectRef_namespace, objectRef_name) (count_over_time({job="kube-audit"} | json | objectRef_apiGroup=~"cilium.io|external-secrets.io" | verb=~"create|update|patch|delete" | user_username=~"system:serviceaccount:.*" | user_username!~"system:serviceaccount:(argocd|external-secrets):.*|system:serviceaccount:kube-system:generic-garbage-collector" [5m])) > 0
           labels:
             severity: warning
+            kind: event
             instance: '{{ $labels.user_username }}: {{ $labels.objectRef_namespace }}/{{ $labels.objectRef_name }}'
           annotations:
             summary: A ServiceAccount other than Argo CD or ESO wrote a Cilium policy, ExternalSecret or ClusterSecretStore; check which TokenReview gave it that identity.
@@ -41,6 +45,7 @@ spec:
           expr: sum by (user_username, objectRef_namespace, objectRef_name) (count_over_time({job="kube-audit"} | json | objectRef_subresource="ephemeralcontainers" [5m])) > 0
           labels:
             severity: warning
+            kind: event
             instance: '{{ $labels.user_username }}: {{ $labels.objectRef_namespace }}/{{ $labels.objectRef_name }}'
           annotations:
             summary: A debug container was added to a running pod (kubectl debug); its image runs as that pod's identity.
@@ -49,6 +54,7 @@ spec:
           expr: sum by (user_username, objectRef_name) (count_over_time({job="kube-audit"} | json | objectRef_resource="nodes" | objectRef_subresource="proxy" [5m])) > 0
           labels:
             severity: warning
+            kind: event
             instance: '{{ $labels.user_username }}: {{ $labels.objectRef_name }}'
           annotations:
             summary: The kubelet API was reached through the apiserver; check whether the caller can already exec into anything on that node.
@@ -56,6 +62,7 @@ spec:
           expr: sum by (user_username, objectRef_namespace, objectRef_name, objectRef_subresource) (count_over_time({job="kube-audit"} | json | user_username=~"oidc:.*" | objectRef_subresource=~"exec|attach|portforward" [5m])) > 0
           labels:
             severity: informational
+            kind: event
             instance: '{{ $labels.user_username }}: {{ $labels.objectRef_namespace }}/{{ $labels.objectRef_name }}'
           annotations:
             summary: Someone logged in through Keycloak used exec, attach or port-forward on a pod.

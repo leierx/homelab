@@ -141,9 +141,16 @@ Alerta is the history: it shows what fired when, with notes and
 acknowledgements. Mimir's ruler also writes `ALERTS` and `ALERTS_FOR_STATE`
 series back, so Grafana can chart and count past alerts.
 
-The repeat interval is 4 hours while an alert fires, and Alertmanager posts and
-mails once more when it resolves. Email groups by `alertname`; Alerta gets each
-alert on its own (`group_by: ['...']`), since it keeps one record per alert.
+Email groups by `alertname`; Alerta gets each alert on its own
+(`group_by: ['...']`), including resolutions. Critical events (`kind: event`)
+skip resolved email because only their lookback window expired. Other critical
+alerts also mail on recovery. The 4-hour repeat interval applies to unchanged
+firing groups, not to new incidents. Failed logins and temporary lockouts stay
+warnings because anyone reaching the login form can cause them.
+
+Email links need WireGuard. Grafana shows Alertmanager groups and opens the
+rule expression in Explore. Loki generates Explore links directly; the email
+template converts Mimir's Prometheus `/graph` links.
 
 Caps keep an alert storm from flooding the chain. A Mimir rule that produces
 more than 1000 alerts or series fails (`ruler_max_rule_evaluation_results`),
@@ -153,7 +160,7 @@ alert name (`--alerts.per-alertname-limit`) and drops the rest, which raises
 `AlertmanagerAlertsLimited`.
 
 To stop the repeats, silence the alert in Grafana (Alerting, Silences, with
-the `Alertmanager` datasource). Acknowledging it in Alerta doesn't: the
+the `Alertmanager` datasource). Acknowledging it in Alerta doesn't: the disabled
 `prometheus` plugin in the `alerta-web` image still calls Alertmanager's v1
 API, which Alertmanager has removed.
 

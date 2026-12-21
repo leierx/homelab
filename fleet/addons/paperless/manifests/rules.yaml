@@ -12,6 +12,7 @@ spec:
           expr: sum by (username) (count_over_time({namespace="paperless", container="paperless"} |= "[paperless.auth]" |= "Login failed for user" | regexp "Login failed for user `(?P<username>[^`]*)`" [5m])) > 0
           labels:
             severity: warning
+            kind: event
             instance: '{{ $labels.username }}'
           annotations:
             summary: "Someone tried a password or token on Paperless, which only Keycloak logins pass: someone guessing, or break-glass."

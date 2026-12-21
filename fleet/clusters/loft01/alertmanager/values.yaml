@@ -7,3 +7,20 @@ config:
     smtp_auth_username: resend
     smtp_auth_password_file: /etc/alertmanager-secrets/smtp-password
     smtp_require_tls: true
+# Mimir emits Prometheus /graph links; Grafana Explore needs the expression as JSON.
+templates:
+  email.tmpl: |
+    {{ define "email.default.html" }}
+    <a href="https://metrics.skinke.net/alerting/groups/?alertmanager=Alertmanager">View in Grafana</a>
+    {{ range .Alerts }}
+      <h3>{{ .Status }}: {{ .Labels.alertname }} — {{ .Labels.instance }}</h3>
+      <p>{{ .Annotations.summary }}</p>
+      <p>{{ range .Labels.SortedPairs }}{{ .Name }}={{ .Value }} {{ end }}</p>
+      {{ if match "^/graph[?]" .GeneratorURL }}
+        {{ $expr := .GeneratorURL | reReplaceAll "^/graph[?]g0.expr=([^&]*).*" "$1" | urlUnescape | toJson }}
+        <a href="https://metrics.skinke.net/explore?left={{ printf `{"datasource":"mimir","queries":[{"refId":"A","expr":%s}]}` $expr }}">Source</a>
+      {{ else }}
+        <a href="{{ .GeneratorURL }}">Source</a>
+      {{ end }}
+    {{ end }}
+    {{ end }}

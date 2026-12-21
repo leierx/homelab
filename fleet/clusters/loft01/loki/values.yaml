@@ -1,1 +1,6 @@
+loki:
+  structuredConfig:
+    ruler:
+      external_url: https://metrics.skinke.net
+      datasource_uid: loki
 singleBinary: {persistence: {storageClass: zfs-ephemeral, size: 50Gi}}

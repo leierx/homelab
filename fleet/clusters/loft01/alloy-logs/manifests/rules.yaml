@@ -12,7 +12,7 @@ spec:
         - alert: OffsiteBackupNotCompleted
           expr: absent_over_time({unit="offsite-backup.service"} |= "this backup:" [26h])
           labels:
-            severity: warning
+            severity: critical
             instance: offsite-backup
           annotations:
             summary: "No off-site backup has finished in 26 hours: it failed, hung or never ran. `journalctl -u offsite-backup` on the host says which."
@@ -27,6 +27,7 @@ spec:
           expr: sum(count_over_time({unit="zrepl.service"} |= "[ERRO]" [1h])) > 0
           labels:
             severity: warning
+            kind: event
             instance: zrepl
           annotations:
             summary: "zrepl logged errors in the last hour: a snapshot or prune failed. `journalctl -u zrepl | grep ERRO` on the host says which."

@@ -54,23 +54,23 @@ spec:
       rules:
         - alert: RuleEvaluationFailing
           expr: sum by (job, rule_group) (increase({__name__=~"(cortex|loki)_prometheus_rule_evaluation_failures_total"}[15m])) > 0
-          for: 15m
           labels:
             severity: warning
+            kind: event
             instance: '{{ $labels.job }}: {{ $labels.rule_group }}'
           annotations:
-            summary: A Mimir or Loki rule group fails to evaluate, so its alerts can't fire. So does a rule over the rulers' result caps (Mimir's ruler_max_rule_evaluation_results, Loki's max_query_series).
+            summary: A Mimir or Loki rule failed to evaluate. Check the ruler logs and result caps (Mimir's ruler_max_rule_evaluation_results, Loki's max_query_series).
         - alert: RulerNotificationsFailing
           # increase() drops __name__, so errors and dropped are summed apart before they meet
           expr: >-
             ((sum by (job) (increase(cortex_prometheus_notifications_errors_total[15m])) + sum by (job) (increase(cortex_prometheus_notifications_dropped_total[15m])))
             or (sum by (job) (increase(loki_prometheus_notifications_errors_total[15m])) + sum by (job) (increase(loki_prometheus_notifications_dropped_total[15m])))) > 0
-          for: 15m
           labels:
             severity: warning
+            kind: event
             instance: '{{ $labels.job }}'
           annotations:
-            summary: A ruler can't hand alerts to Alertmanager.
+            summary: A ruler failed to deliver alerts to Alertmanager.
         - alert: AlloyComponentUnhealthy
           expr: max by (job) (alloy_component_controller_running_components{health_type!="healthy"}) > 0
           for: 15m

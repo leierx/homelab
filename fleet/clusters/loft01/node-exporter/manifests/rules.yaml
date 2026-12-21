@@ -13,7 +13,7 @@ spec:
           expr: max by (instance) (time() - node_systemd_timer_last_trigger_seconds{name="offsite-backup.timer"}) > 93600 or absent(node_systemd_timer_last_trigger_seconds{name="offsite-backup.timer"})
           for: 15m
           labels:
-            severity: warning
+            severity: critical
             instance: '{{ or $labels.instance "offsite-backup" }}'
           annotations:
             summary: offsite-backup.timer has not triggered in 26 hours (or node-exporter stopped reporting).

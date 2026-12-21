@@ -21,6 +21,7 @@ spec:
           expr: (max by (namespace, pod, container) (increase(kube_pod_container_status_restarts_total[15m])) > 0) and on (namespace, pod, container) (max by (namespace, pod, container) (kube_pod_container_status_last_terminated_reason{reason="OOMKilled"}) == 1)
           labels:
             severity: warning
+            kind: event
             instance: '{{ $labels.namespace }}/{{ $labels.pod }}/{{ $labels.container }}'
           annotations:
             summary: A container was OOM-killed; raise its memory limit.
@@ -29,6 +30,7 @@ spec:
           expr: max by (namespace, job_name) (kube_job_failed{condition="true"}) > 0 unless on (namespace, job_name) (time() - kube_job_created > 86400)
           labels:
             severity: warning
+            kind: event
             instance: '{{ $labels.namespace }}/{{ $labels.job_name }}'
           annotations:
             summary: A Job failed; its pod log says why.
