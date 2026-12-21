@@ -9,7 +9,6 @@ Instructions for coding agents working in this repository. Follow
 - `fleet/` — GitOps fleet controller rendered by Argo CD with Helm (rendering
   never depends on scripts or CI). Read `fleet/README.md` before modifying
   anything in `fleet/`.
-- `tofu/` — OpenTofu roots (e.g. `tofu/keycloak/`).
 - `packages/` — First-party controllers/apps built with Nix and exposed via
   `flake.nix` (e.g. `packages/capi-argo-bridge/`).
 - `nixos/` — Declarative NixOS configuration for `loft01` (disko, k3s,

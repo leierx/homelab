@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - "fleet/**"
-      - "tofu/**"
       - ".github/argocd-diff-preview/**"
       - ".github/workflows/argocd-diff-preview.yml"
     types: [opened, reopened, synchronize, labeled]

@@ -10,8 +10,6 @@ dependencies:
   - reloader
 helm:
   path: fleet/addons/keycloak
-sources:
-  - path: tofu/keycloak
 application:
   spec:
     ignoreDifferences:

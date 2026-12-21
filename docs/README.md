@@ -116,19 +116,19 @@ appends to `/etc/hosts`.
 ## Access & Identity
 
 - **Keycloak** (`https://auth.skinke.net`, realm `homelab`) is the SSO provider.
-  The realm is reconciled from `tofu/keycloak/` on every sync (a PostSync
-  `Job`) and hourly (`CronJob/keycloak-realm`), which reverts changes
-  made by hand.
+  The Keycloak app runs from `fleet/addons/keycloak/`; the realm OpenTofu root
+  (`tofu/keycloak/`) and its reconcile Job/CronJob live in `leierx/homelab-private`
+  (`Application/loft01-keycloak-realm`) so usernames, clients, redirect URIs and
+  auth policies stay out of the public repo. It reconciles on every sync and
+  hourly (`CronJob/keycloak-realm`), reverting changes made by hand.
 - **Groups:** one per app and role, named after the app's own roles
-  (`immich-admin`, `immich-user`, `opencloud-user-light`, ...; the list is
-  `app_groups` in `tofu/keycloak/groups.tf`). Each grants its app's
+  (`immich-admin`, `immich-user`, `opencloud-user-light`, ...; `app_groups` in
+  `homelab-private/tofu/keycloak/groups.tf`). Each grants its app's
   `<app>-access` realm role, which the browser flow requires for that app's
   clients, so a user reaches only the apps they have a group in, and a client
   role on the app's client, so its tokens carry that app's groups only (in
   `groups`, or Immich's `immich_role` and OpenCloud's `opencloud_role`). Envoy's login
-  (client `edge`) lets in members of the apps behind it. To give someone an app,
-  add the group to their entry in `TF_VAR_extra_users` (see Users below) or to
-  `keycloak_user_groups.leier` in `tofu/keycloak/users.tf`. Every login requires
+  (client `edge`) lets in members of the apps behind it. Every login requires
   WebAuthn/passkey or TOTP.
 - **Public endpoints:** `auth.skinke.net` serves only what a login needs, for
   every realm except master
@@ -159,11 +159,9 @@ appends to `/etc/hosts`.
     `SecurityPolicy`, such as Jellyfin's) is gated by Envoy's OIDC login (`/_envoy/callback`)
     and receives standard security headers automatically. New web apps only need
     their `Certificate`, `ListenerSet`, `HTTPRoute`, and `https://<host>/_envoy/callback`
-    in `keycloak_openid_client.edge.valid_redirect_uris` (`tofu/keycloak/clients.tf`).
+    in `keycloak_openid_client.edge.valid_redirect_uris` (`homelab-private/tofu/keycloak/clients.tf`).
   - Private apps attach their own `SecurityPolicy` against a Keycloak client;
-    their hostnames reach tofu as `private_wg_hosts` through a
-    `keycloak-tofu-vars` ConfigMap the private repo ships, so they never appear
-    here.
+    their hostnames and redirect URIs live directly in `homelab-private/tofu/keycloak/clients.tf`.
   - `edge` drops clients listed in Spamhaus DROP and EmergingThreats:
     `edge-blocklist.timer` (`nixos/k3s.nix`) refreshes them every 6 h into
     `CiliumClusterwideNetworkPolicy/edge-blocklist` through k3s's auto-deploy
@@ -179,28 +177,23 @@ appends to `/etc/hosts`.
 
 ### Users
 
-`leier` is defined in `tofu/keycloak/users.tf`. Non-owner users live in
-`leierx/homelab-private` (`fleet/manifests/keycloak.yaml`) so personal details
-stay out of the public repository: `ConfigMap/keycloak-tofu-vars` passes
-`TF_VAR_extra_users`, and `ExternalSecret/keycloak-tofu-vars` passes
-`TF_VAR_extra_user_passwords` from OpenBao `kv/homelab/keycloak/users` into
-`tofu/keycloak` as write-only values (never stored in OpenTofu state).
+All Keycloak users, groups, clients and flows live in `leierx/homelab-private`
+(`tofu/keycloak/` and `fleet/keycloak-realm/secrets.yaml`), with initial
+passwords read from OpenBao (`kv/homelab/keycloak/users` for extra users) as
+write-only values (never stored in OpenTofu state).
 
 **Add a user:**
 
-1. In `homelab-private/fleet/manifests/keycloak.yaml`, add the user to
-   `TF_VAR_extra_users` in `ConfigMap/keycloak-tofu-vars` (`first_name`,
-   `last_name`, `email`, `groups` from `app_groups` in
+1. In `homelab-private/tofu/keycloak/users.tf`, add the user to `local.extra_users`
+   (`first_name`, `last_name`, `email`, `groups` from `app_groups` in
    `tofu/keycloak/groups.tf`, e.g. `["immich-user"]`, and `immich_quota_gib`
    for Immich users — `-1` unlimited, omitted defaults to `0` GiB), and add a
-   `PushSecret/user-<username>` using `Password/user-password` (`IfNotExists`)
-   targeting `homelab/keycloak/users` property `<username>`.
-2. Push to `homelab-private`, wait for Argo CD to sync `PushSecret` and
-   `ExternalSecret/keycloak-tofu-vars`, then reconcile Keycloak without waiting
-   for the hourly CronJob:
-   ```sh
-   kubectl -n keycloak create job --from=cronjob/keycloak-realm keycloak-realm-now
-   ```
+   `PushSecret/user-<username>` in `homelab-private/fleet/keycloak-realm/secrets.yaml`
+   using `Password/user-password` (`IfNotExists`) targeting `homelab/keycloak/users`
+   property `<username>`.
+2. Push to `homelab-private`; `Application/loft01-keycloak-realm` syncs the
+   `PushSecret`, `ExternalSecret/keycloak-tofu-vars`, and runs the PostSync
+   reconcile `Job/keycloak-realm`.
 3. Read the one-time password and send them the app URL, username and password
    out-of-band:
    ```sh
@@ -211,17 +204,16 @@ stay out of the public repository: `ConfigMap/keycloak-tofu-vars` passes
    registration, and the app creates their account from OIDC claims (Immich
    syncs `immich_quota_gib` on registration and every subsequent login).
 
-**Change access:** edit `groups` in `TF_VAR_extra_users`, push, and run the
-reconcile Job (or wait for the hourly CronJob).
+**Change access:** edit `groups` in `homelab-private/tofu/keycloak/users.tf` and push.
 
 **Reset a password:** write a new temporary password in OpenBao
 (`just bao kv patch kv/homelab/keycloak/users <username>=...`), force-sync
 `ExternalSecret/keycloak-tofu-vars`, bump `initial_password_version` on the
-user in `TF_VAR_extra_users`, and reconcile.
+user in `homelab-private/tofu/keycloak/users.tf`, and push.
 
-**Disable or remove a user:** set `"enabled": false` in `TF_VAR_extra_users` to
-lock them out while keeping app data, or drop their entry and `PushSecret` and
-remove their key from OpenBao and any in-app account data.
+**Disable or remove a user:** set `enabled = false` in `users.tf` to lock them
+out while keeping app data, or drop their entry and `PushSecret` and remove
+their key from OpenBao and any in-app account data.
 
 ## Backup & Restore
 

@@ -49,7 +49,6 @@ fleet/          GitOps fleet controller, shared addons, and cluster configs (see
   templates/    Helm templates computing dependency sync-waves and Multi-Source Applications
   addons/       Addon catalog (helm, kustomize, manifests)
   clusters/     Per-cluster config (cluster.yaml, <addon>/{addon.yaml,values.yaml,manifests/})
-tofu/           OpenTofu roots (Keycloak realm)
 packages/       First-party packages built with Nix (capi-argo-bridge, tessdata image)
 .github/        CI: Argo CD diff preview, Nix checks, capi-argo-bridge and tessdata images, Renovate config check
 docs/           Operating guide for loft01 (see docs/README.md)

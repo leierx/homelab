@@ -11,5 +11,5 @@
     'local>leierx/homelab//renovate/go.json5',
     'local>leierx/homelab//renovate/holds.json5',
   ],
-  includePaths: ['fleet/**', 'tofu/**', '.github/**', 'flake.nix', 'packages/**'],
+  includePaths: ['fleet/**', '.github/**', 'flake.nix', 'packages/**'],
 }
