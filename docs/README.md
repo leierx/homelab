@@ -135,7 +135,7 @@ appends to `/etc/hosts`.
   (`fleet/clusters/loft01/keycloak/manifests/listener.yaml`). The master realm
   and the account console are closed, so manage
   your own credentials with an application-initiated action: open
-  `https://auth.skinke.net/realms/homelab/protocol/openid-connect/auth?client_id=edge&response_type=code&scope=openid&redirect_uri=https://metrics.skinke.net/_envoy/callback&kc_action=<action>`
+  `https://auth.skinke.net/realms/homelab/protocol/openid-connect/auth?client_id=edge&response_type=code&scope=openid&redirect_uri=https://rss.skinke.net/_envoy/callback&kc_action=<action>`
   with `UPDATE_PASSWORD`, `webauthn-register`, `CONFIGURE_TOTP`, or
   `delete_credential:<id>` (the ID is under the user's Credentials in the admin
   console); use an app client the user has access to (e.g. `client_id=immich`
@@ -144,10 +144,10 @@ appends to `/etc/hosts`.
 - **Gateways:**
   - `edge` (public via NodePort 30080/30443): Keycloak login endpoints, Immich
     (`immich.skinke.net`), Miniflux (`rss.skinke.net`), OpenCloud
-    (`opencloud.skinke.net`), Grafana (`metrics.skinke.net`), and Jellyfin
+    (`opencloud.skinke.net`), and Jellyfin
     (`jellyfin.skinke.net`, from the private repo).
   - `wg` (WireGuard `10.0.0.1` only): Alerta (`alerta.skinke.net`), Argo CD
-    (`argocd.skinke.net`), Paperless-ngx
+    (`argocd.skinke.net`), Grafana (`metrics.skinke.net`), Paperless-ngx
     (`paperless.skinke.net`), and the Keycloak
     admin console (`https://keycloak.skinke.net/admin/homelab/console/`).
     `auth.skinke.net` stays public for WireGuard peers too, so an app's page and
@@ -173,7 +173,7 @@ appends to `/etc/hosts`.
 - **First login after a fresh cluster build:**
   1. Fetch `leier`'s initial password:
      `just bao kv get -field=leier_password kv/homelab/keycloak/keycloak`
-  2. Sign in to any app (e.g. `https://metrics.skinke.net`); Keycloak makes you
+  2. Sign in to any app (e.g. `https://rss.skinke.net`); Keycloak makes you
      set a permanent password and register a passkey.
   3. Refresh workstation kubeconfig: `just kubeconfig`.
 
