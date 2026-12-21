@@ -38,3 +38,35 @@ resource "keycloak_user_groups" "leier" {
     ] : keycloak_group.apps[group].id
   ]
 }
+
+resource "keycloak_user" "extra" {
+  for_each = var.extra_users
+
+  realm_id       = keycloak_realm.homelab.id
+  username       = each.key
+  enabled        = each.value.enabled
+  first_name     = each.value.first_name
+  last_name      = each.value.last_name
+  email          = each.value.email
+  email_verified = true
+
+  # written once at creation; bump initial_password_version to reset it
+  initial_password {
+    value_wo         = var.extra_user_passwords[each.key]
+    value_wo_version = each.value.initial_password_version
+    temporary        = true
+  }
+
+  lifecycle {
+    # Keycloak drops UPDATE_PASSWORD after the first change; declaring it would add it back
+    ignore_changes = [required_actions]
+  }
+}
+
+resource "keycloak_user_groups" "extra" {
+  for_each = var.extra_users
+
+  realm_id  = keycloak_realm.homelab.id
+  user_id   = keycloak_user.extra[each.key].id
+  group_ids = [for group in each.value.groups : keycloak_group.apps[group].id]
+}

@@ -63,3 +63,23 @@ variable "private_wg_hosts" {
   type    = list(string)
   default = []
 }
+
+# Non-owner users and their one-time initial passwords; from the private repo, so personal details stay out of this one
+variable "extra_users" {
+  type = map(object({
+    first_name               = optional(string, "")
+    last_name                = optional(string, "")
+    email                    = string
+    groups                   = list(string)
+    enabled                  = optional(bool, true)
+    initial_password_version = optional(string, "1")
+  }))
+  default = {}
+}
+
+variable "extra_user_passwords" {
+  type      = map(string)
+  sensitive = true
+  ephemeral = true
+  default   = {}
+}

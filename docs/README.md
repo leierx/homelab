@@ -127,8 +127,9 @@ appends to `/etc/hosts`.
   role on the app's client, so its tokens carry that app's groups only (in
   `groups`, or Immich's `immich_role` and OpenCloud's `opencloud_role`). Envoy's login
   (client `edge`) lets in members of the apps behind it. To give someone an app,
-  add the group to their `keycloak_user_groups` in `tofu/keycloak/users.tf`.
-  Every login requires WebAuthn/passkey or TOTP.
+  add the group to their entry in `TF_VAR_extra_users` (see Users below) or to
+  `keycloak_user_groups.leier` in `tofu/keycloak/users.tf`. Every login requires
+  WebAuthn/passkey or TOTP.
 - **Public endpoints:** `auth.skinke.net` serves only what a login needs, for
   every realm except master
   (`fleet/clusters/loft01/keycloak/manifests/listener.yaml`). The master realm
@@ -137,7 +138,9 @@ appends to `/etc/hosts`.
   `https://auth.skinke.net/realms/homelab/protocol/openid-connect/auth?client_id=edge&response_type=code&scope=openid&redirect_uri=https://metrics.skinke.net/_envoy/callback&kc_action=<action>`
   with `UPDATE_PASSWORD`, `webauthn-register`, `CONFIGURE_TOTP`, or
   `delete_credential:<id>` (the ID is under the user's Credentials in the admin
-  console). The action is saved before the final redirect, which Envoy rejects.
+  console); use an app client the user has access to (e.g. `client_id=immich`
+  and `redirect_uri=https://immich.skinke.net/auth/login` for an Immich-only
+  user). The action is saved before the final redirect.
 - **Gateways:**
   - `edge` (public via NodePort 30080/30443): Keycloak login endpoints, Immich
     (`immich.skinke.net`), Miniflux (`rss.skinke.net`), OpenCloud
@@ -173,6 +176,51 @@ appends to `/etc/hosts`.
   2. Sign in to any app (e.g. `https://metrics.skinke.net`); Keycloak makes you
      set a permanent password and register a passkey.
   3. Refresh workstation kubeconfig: `just kubeconfig`.
+
+### Users
+
+`leier` is defined in `tofu/keycloak/users.tf`. Non-owner users live in
+`leierx/homelab-private` (`fleet/manifests/keycloak.yaml`) so personal details
+stay out of the public repository: `ConfigMap/keycloak-tofu-vars` passes
+`TF_VAR_extra_users`, and `ExternalSecret/keycloak-tofu-vars` passes
+`TF_VAR_extra_user_passwords` from OpenBao `kv/homelab/keycloak/users` into
+`tofu/keycloak` as write-only values (never stored in OpenTofu state).
+
+**Add a user:**
+
+1. In `homelab-private/fleet/manifests/keycloak.yaml`, add the user to
+   `TF_VAR_extra_users` in `ConfigMap/keycloak-tofu-vars` (`first_name`,
+   `last_name`, `email`, and `groups` from `app_groups` in
+   `tofu/keycloak/groups.tf`, e.g. `["immich-user"]`), and add a
+   `PushSecret/user-<username>` using `Password/user-password` (`IfNotExists`)
+   targeting `homelab/keycloak/users` property `<username>`.
+2. Push to `homelab-private`, wait for Argo CD to sync `PushSecret` and
+   `ExternalSecret/keycloak-tofu-vars`, then reconcile Keycloak without waiting
+   for the hourly CronJob:
+   ```sh
+   kubectl -n keycloak create job --from=cronjob/keycloak-realm keycloak-realm-now
+   ```
+3. Read the one-time password and send them the app URL, username and password
+   out-of-band:
+   ```sh
+   just bao kv get -field=<username> kv/homelab/keycloak/users
+   ```
+4. On first login (e.g. `https://immich.skinke.net`, web or mobile app),
+   Keycloak forces a permanent password (≥16 chars) and WebAuthn/passkey
+   registration, and the app creates their account from OIDC claims (for Immich,
+   set a storage quota in the admin UI if wanted).
+
+**Change access:** edit `groups` in `TF_VAR_extra_users`, push, and run the
+reconcile Job (or wait for the hourly CronJob).
+
+**Reset a password:** write a new temporary password in OpenBao
+(`just bao kv patch kv/homelab/keycloak/users <username>=...`), force-sync
+`ExternalSecret/keycloak-tofu-vars`, bump `initial_password_version` on the
+user in `TF_VAR_extra_users`, and reconcile.
+
+**Disable or remove a user:** set `"enabled": false` in `TF_VAR_extra_users` to
+lock them out while keeping app data, or drop their entry and `PushSecret` and
+remove their key from OpenBao and any in-app account data.
 
 ## Backup & Restore
 
