@@ -78,7 +78,7 @@ jobs:
       - name: Generate diff
         env:
           # renovate: datasource=docker depName=dagandersen/argocd-diff-preview
-          ARGOCD_DIFF_PREVIEW_IMAGE: dagandersen/argocd-diff-preview:v0.2.19@sha256:f3ad34ff9e2b6fcc03a260dd0fb64dff34f89d0a6144ba00f448a79c8bf8e7cb
+          ARGOCD_DIFF_PREVIEW_IMAGE: dagandersen/argocd-diff-preview:v0.2.20@sha256:856e34d30b02509adabd24f05af1a12e7e66c561dbb0807f8346e9b3aea3b795
         run: |
           set -euo pipefail
           mkdir -p output
