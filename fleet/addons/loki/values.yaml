@@ -25,7 +25,15 @@ loki:
       use_thanos_objstore: true
       object_store: {filesystem: {dir: /var/loki/chunks}}
     ruler_storage: {backend: filesystem, filesystem: {dir: /var/loki/rules-api}}
-    ruler: {alertmanager_url: 'http://alertmanager.monitoring.svc:9093'}
+    ruler:
+      alertmanager_url: 'http://alertmanager.monitoring.svc:9093'
+      # write Loki's ALERTS / ALERTS_FOR_STATE series to Mimir so Grafana's Alert History dashboard covers both rulers
+      remote_write:
+        enabled: true
+        add_org_id_header: false
+        clients:
+          mimir:
+            url: http://mimir.monitoring.svc:8080/api/v1/push
     server: {log_level: warn}
 singleBinary:
   resources: {requests: {cpu: 100m, memory: 512Mi}, limits: {memory: 2Gi}}

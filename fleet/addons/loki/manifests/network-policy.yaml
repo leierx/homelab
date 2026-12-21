@@ -27,3 +27,9 @@ spec:
       toPorts:
         - ports:
             - {port: "9093", protocol: TCP}
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: mimir
+      toPorts:
+        - ports:
+            - {port: "8080", protocol: TCP}

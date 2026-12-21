@@ -20,6 +20,7 @@ configMapGenerator:
   - name: grafana-dashboards-platform
     options: {annotations: {grafana_folder: Platform}}
     files:
+      - dashboards/platform/alert-history.json
       - dashboards/platform/argocd-operational.json
       - dashboards/platform/argocd-application.json
       - dashboards/platform/cert-manager.json
