@@ -14,6 +14,7 @@ spec:
             severity: warning
             kind: event
             instance: alertmanager/email
+            summary: Alertmanager failed to send critical alert email
           annotations:
             summary: 'A critical alert could not be emailed: check the Alertmanager log for the SMTP error.'
         # a counter starts existing at its first increment, which increase() can't see; the `unless … offset` half catches a series that has just appeared
@@ -23,5 +24,6 @@ spec:
             severity: warning
             kind: event
             instance: '{{ $labels.alertname }}'
+            summary: Alertmanager dropped excess alerts over per-alertname cap
           annotations:
             summary: 'More alerts of this name fired at once than Alertmanager keeps (alerts.per-alertname-limit), so it dropped the rest: a storm, or a rule that needs coarser labels.'

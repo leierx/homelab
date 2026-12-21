@@ -14,6 +14,7 @@ spec:
           labels:
             severity: warning
             instance: '{{ $labels.name }}'
+            summary: 'Argo CD app {{ $labels.health_status }} for 15m'
           annotations:
             summary: An Argo CD application has been Degraded, Missing or Unknown for 15 minutes. A paused application (no auto-sync) that was never synced is Missing by design and doesn't count.
         - alert: ArgoCDAppPaused
@@ -21,6 +22,7 @@ spec:
           labels:
             severity: warning
             instance: '{{ $labels.name }}'
+            summary: Argo CD app auto-sync disabled for 7d
           annotations:
             summary: An Argo CD application has had auto-sync off for 7 days, so git changes don't reach it. Resume it, or set the addon false in the cluster's cluster.yaml.
         - alert: ArgoCDAppSyncStuck
@@ -29,6 +31,7 @@ spec:
           labels:
             severity: warning
             instance: '{{ $labels.name }}'
+            summary: Auto-synced Argo CD app OutOfSync for 1h
           annotations:
             summary: "An auto-synced Argo CD application has been OutOfSync for an hour: its sync failed, and auto-sync won't retry the same revision, or the sync is still waiting on a resource. Fix and push, or sync by hand."
         - alert: ArgoCDMetricsAbsent
@@ -37,6 +40,7 @@ spec:
           labels:
             severity: warning
             instance: argocd
+            summary: Argo CD application controller metrics absent for 15m
           annotations:
             summary: The Argo CD application controller has reported no applications for 15 minutes, so it is down or not scraped, and the other Argo CD alerts can't fire.
         - alert: ArgoCDAppRenderFailing
@@ -45,6 +49,7 @@ spec:
           labels:
             severity: warning
             instance: '{{ $labels.name }}'
+            summary: Argo CD manifest generation failing for 15m
           annotations:
             summary: "Argo CD has failed to generate an application's manifests for 15 minutes, so git changes don't reach it: a chart the upstream doesn't serve, or a broken values file or manifest. The application's conditions say which."
 ---
@@ -64,6 +69,7 @@ spec:
             severity: critical
             kind: event
             instance: '{{ $labels.username }}'
+            summary: Break-glass local account login to Argo CD
           annotations:
             summary: "Someone logged in to Argo CD with a local account's password. The admin account is disabled and SSO logins are logged as login.type=sso, so a local account was turned on: break-glass, or someone who shouldn't."
         - alert: ArgoCDLocalLoginFailed
@@ -72,5 +78,6 @@ spec:
             severity: warning
             kind: event
             instance: '{{ $labels.username }}: {{ $labels.error }}'
+            summary: Failed local password login attempt on Argo CD
           annotations:
             summary: "Someone tried a password on Argo CD's local login. No local account is enabled, so every attempt fails: someone guessing, or SSO credentials typed into `argocd login` without --sso."

@@ -15,6 +15,7 @@ spec:
             severity: critical
             kind: event
             instance: '{{ $labels.client_id }}'
+            summary: Break-glass login to Keycloak master realm
           annotations:
             summary: "Break-glass in Keycloak: a user logged in to the master realm (it has none), or a master client other than bootstrap-admin, which the realm reconcile uses, got a token."
         # Anyone on the public login form can trigger a temporary lockout, so it must not send email.
@@ -24,6 +25,7 @@ spec:
             severity: warning
             kind: event
             instance: keycloak
+            summary: Brute-force protection temporarily locked a user
           annotations:
             summary: "Brute-force protection locked a user of realm homelab out temporarily after failed logins; the LOGIN_ERROR events in the Keycloak log have the IP."
         - alert: KeycloakImpersonation
@@ -32,6 +34,7 @@ spec:
             severity: critical
             kind: event
             instance: '{{ $labels.realm }}'
+            summary: Keycloak user impersonation detected
           annotations:
             summary: "Someone impersonated a user in Keycloak. Impersonation bypasses the user's passkey/TOTP; the feature should be disabled. Investigate the realm events and rotate the bootstrap-admin client secret if this was not intentional."
 ---
@@ -52,6 +55,7 @@ spec:
             severity: critical
             kind: event
             instance: '{{ $labels.auth_realm }}/{{ $labels.user_id }}'
+            summary: Unexpected Keycloak Admin API change outside reconcile
           annotations:
             summary: "Keycloak admin API: {{ $labels.user_id }} performed {{ $labels.operation_type }} on {{ $labels.resource_type }} in {{ $labels.auth_realm }} without a matching bootstrap-admin login."
         - alert: KeycloakLoginFailed
@@ -60,5 +64,6 @@ spec:
             severity: warning
             kind: event
             instance: '{{ $labels.realm }}/{{ $labels.reason }}'
+            summary: 5+ failed Keycloak logins for existing users in 10m
           annotations:
             summary: '{{ $value }} failed logins ({{ $labels.reason }}) in Keycloak realm {{ $labels.realm }} in 10 minutes; the LOGIN_ERROR events in the Keycloak log have the IPs, usernames and clients.'

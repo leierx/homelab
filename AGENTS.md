@@ -31,7 +31,8 @@ rsync.net, but a restore is manual and loses up to a day. Do not tear it
 down, and delete nothing stateful without explicit instruction.
 
 Known and accepted, so don't report them as findings: there is no
-out-of-cluster dead man's switch yet (the owner tracks it), and the USB
+out-of-cluster dead man's switch yet (the owner tracks it), public DNS uses a
+wildcard record (`*.skinke.net`) rather than per-service records, and the USB
 installer copies `secrets.yaml` into the build machine's Nix store and onto
 the ISO for a one-image install (`nixos/installer.nix`).
 
@@ -166,6 +167,12 @@ nix build --no-link .#nixosConfigurations.loft01.config.system.build.toplevel
   `renovate/holds.json5` once upstream ships the fix (currently
   `prometheus-smartctl-exporter` held below 0.18.0 until a chart bundles an
   exporter release containing `prometheus-community/smartctl_exporter#397`).
+- **Alert rules:** Every `PrometheusRule` alert must set `labels.severity`
+  (`informational`, `warning`, or `critical`), `labels.instance`, a short static
+  `labels.summary` (no `{{ $value }}` or high-cardinality fields, so Mimir's
+  `ALERTS` series carries readable summaries for Grafana's Alert History
+  dashboard), `labels.kind: event` on pulse/windowed rules, and
+  `annotations.summary` for detailed email/Alertmanager text.
 - **Commits:** Use Conventional Commits with a DCO sign-off (`git commit -s`).
   Never credit Claude or any AI tool: no `Co-Authored-By` trailers or
   "Generated with" lines in commits or PRs.

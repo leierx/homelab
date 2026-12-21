@@ -15,5 +15,6 @@ spec:
             severity: critical
             kind: event
             instance: grafana
+            summary: Break-glass local admin login to Grafana
           annotations:
             summary: Someone logged in to Grafana with a password instead of Keycloak; the only password account is the break-glass admin.

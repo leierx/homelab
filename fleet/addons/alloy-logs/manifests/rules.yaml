@@ -14,6 +14,7 @@ spec:
             severity: critical
             kind: event
             instance: system:admin
+            summary: Break-glass system:masters kubeconfig used
           annotations:
             summary: "The host's system:masters certificate was used: break-glass, or someone who shouldn't have it."
         - alert: RBACChangedByPerson
@@ -22,6 +23,7 @@ spec:
             severity: warning
             kind: event
             instance: '{{ $labels.user_username }}: {{ $labels.objectRef_resource }}/{{ $labels.objectRef_name }}'
+            summary: RBAC role or binding modified by non-ServiceAccount
           annotations:
             summary: A role or binding was created, changed or deleted by something other than a ServiceAccount.
         - alert: SecretReadByPerson
@@ -30,6 +32,7 @@ spec:
             severity: informational
             kind: event
             instance: '{{ $labels.user_username }}: {{ or $labels.objectRef_namespace "*" }}/{{ or $labels.objectRef_name "*" }}'
+            summary: OIDC user read Kubernetes Secret
           annotations:
             summary: Someone logged in through Keycloak read a Secret.
         # Argo CD syncs these on every change and ESO rewrites ExternalSecret status; anything else is a ServiceAccount reaching past its own app
@@ -39,6 +42,7 @@ spec:
             severity: warning
             kind: event
             instance: '{{ $labels.user_username }}: {{ $labels.objectRef_namespace }}/{{ $labels.objectRef_name }}'
+            summary: Unexpected ServiceAccount modified Cilium or ESO object
           annotations:
             summary: A ServiceAccount other than Argo CD or ESO wrote a Cilium policy, ExternalSecret or ClusterSecretStore; check which TokenReview gave it that identity.
         - alert: EphemeralContainerAdded
@@ -47,6 +51,7 @@ spec:
             severity: warning
             kind: event
             instance: '{{ $labels.user_username }}: {{ $labels.objectRef_namespace }}/{{ $labels.objectRef_name }}'
+            summary: Ephemeral debug container added to pod
           annotations:
             summary: A debug container was added to a running pod (kubectl debug); its image runs as that pod's identity.
         # the kubelet API reaches every container on the node, past admission and network policy
@@ -56,6 +61,7 @@ spec:
             severity: warning
             kind: event
             instance: '{{ $labels.user_username }}: {{ $labels.objectRef_name }}'
+            summary: Kubelet API reached via nodes/proxy
           annotations:
             summary: The kubelet API was reached through the apiserver; check whether the caller can already exec into anything on that node.
         - alert: PodEnteredByPerson
@@ -64,5 +70,6 @@ spec:
             severity: informational
             kind: event
             instance: '{{ $labels.user_username }}: {{ $labels.objectRef_namespace }}/{{ $labels.objectRef_name }}'
+            summary: 'OIDC user ran {{ $labels.objectRef_subresource }} on pod'
           annotations:
             summary: Someone logged in through Keycloak used exec, attach or port-forward on a pod.

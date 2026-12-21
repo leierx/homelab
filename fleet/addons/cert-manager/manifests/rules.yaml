@@ -14,5 +14,6 @@ spec:
           labels:
             severity: warning
             instance: '{{ $labels.exported_namespace }}/{{ $labels.name }}'
+            summary: TLS certificate expires within 14d
           annotations:
             summary: A cert-manager certificate expires within 14 days; renewal is failing.

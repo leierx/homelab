@@ -118,6 +118,12 @@ Conventions:
 - `instance` is set on every rule and names **what** is wrong
   (`'{{ $labels.namespace }}/{{ $labels.pod }}'`), so the Alert History
   dashboard and Alertmanager keep separate instances distinct.
+- `summary` is set as a short static label on every rule (no `{{ $value }}`),
+  so Mimir's `ALERTS` series preserves a human-readable summary for Grafana's
+  Alert History dashboard alongside the longer `annotations.summary` used in
+  emails.
+- `kind: event` is set on pulse/windowed rules so Alertmanager suppresses
+  redundant resolved emails (`email-event`).
 - Counters start existing at their first increment, which `increase()` can't
   see. The rules that watch such counters use
   `... or ... unless ... offset 10m`. On a fresh Mimir those fire for the first

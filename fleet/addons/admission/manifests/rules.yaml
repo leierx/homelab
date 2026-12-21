@@ -14,5 +14,6 @@ spec:
             severity: informational
             kind: event
             instance: '{{ $labels.objectRef_namespace }}'
+            summary: Pod admitted with ValidatingAdmissionPolicy warning
           annotations:
             summary: A pod was admitted despite a Warn/Audit policy (addon admission), e.g. a CPU limit or a missing memory limit.

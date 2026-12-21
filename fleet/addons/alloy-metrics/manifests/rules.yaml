@@ -14,6 +14,7 @@ spec:
           labels:
             severity: warning
             instance: '{{ $labels.job }}: {{ or $labels.pod $labels.instance }}{{ with $labels.endpoint }}/{{ . }}{{ end }}'
+            summary: Metrics scrape target down for 10m
           annotations:
             summary: A scrape target has been down for 10 minutes, so its metrics and alerts are blind.
     - name: coredns
@@ -24,6 +25,7 @@ spec:
           labels:
             severity: critical
             instance: 'kube-system/{{ $labels.pod }}'
+            summary: CoreDNS rejected config reload
           annotations:
             summary: CoreDNS rejected a config change and still runs the old one; it will crash-loop on its next restart (docs/postmortem/2026-11-06-loft01-coredns-down.md).
     - name: k8s.rules.container_cpu_usage
@@ -39,6 +41,7 @@ spec:
           labels:
             severity: warning
             instance: '{{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }}'
+            summary: PVC over 85% full for 15m
           annotations:
             summary: A PVC is over 85% full.
         - alert: ContainerMemoryNearLimit
@@ -47,6 +50,7 @@ spec:
           labels:
             severity: warning
             instance: '{{ $labels.namespace }}/{{ $labels.pod }}/{{ $labels.container }}'
+            summary: Container over 90% memory limit for 1h
           annotations:
             summary: A container has used over 90% of its memory limit for an hour.
     # kept together in alloy-metrics rather than split across mimir and loki
@@ -58,6 +62,7 @@ spec:
             severity: warning
             kind: event
             instance: '{{ $labels.job }}: {{ $labels.rule_group }}'
+            summary: Mimir or Loki rule group failed to evaluate
           annotations:
             summary: A Mimir or Loki rule failed to evaluate. Check the ruler logs and result caps (Mimir's ruler_max_rule_evaluation_results, Loki's max_query_series).
         - alert: RulerNotificationsFailing
@@ -69,6 +74,7 @@ spec:
             severity: warning
             kind: event
             instance: '{{ $labels.job }}'
+            summary: Ruler failed to deliver alerts to Alertmanager
           annotations:
             summary: A ruler failed to deliver alerts to Alertmanager.
         - alert: AlloyComponentUnhealthy
@@ -77,5 +83,6 @@ spec:
           labels:
             severity: warning
             instance: '{{ $labels.job }}'
+            summary: Alloy telemetry component unhealthy for 15m
           annotations:
             summary: An Alloy component is unhealthy (scraping, log shipping or rule sync).

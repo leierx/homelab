@@ -14,5 +14,6 @@ spec:
             severity: warning
             kind: event
             instance: '{{ $labels.username }}'
+            summary: Failed local password/token login on Paperless
           annotations:
             summary: "Someone tried a password or token on Paperless, which only Keycloak logins pass: someone guessing, or break-glass."

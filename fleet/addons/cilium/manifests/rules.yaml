@@ -15,5 +15,6 @@ spec:
           labels:
             severity: warning
             instance: '{{ $labels.source }} -> {{ $labels.destination }}'
+            summary: Cilium network policy denied internal traffic for 5m
           annotations:
             summary: "Cilium denied traffic: a missing allow rule, or something probing where it shouldn't."

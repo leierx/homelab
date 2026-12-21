@@ -14,6 +14,7 @@ spec:
           labels:
             severity: critical
             instance: offsite-backup
+            summary: No off-site backup completed in 26h
           annotations:
             summary: "No off-site backup has finished in 26 hours: it failed, hung or never ran. `journalctl -u offsite-backup` on the host says which."
         - alert: ZfsSnapshotsMissing
@@ -21,6 +22,7 @@ spec:
           labels:
             severity: warning
             instance: zrepl
+            summary: No ZFS snapshot taken in 2h
           annotations:
             summary: "zrepl has taken no ZFS snapshot in 2 hours. `journalctl -u zrepl` and `zrepl status` on the host say why."
         - alert: ZreplErrors
@@ -29,6 +31,7 @@ spec:
             severity: warning
             kind: event
             instance: zrepl
+            summary: zrepl logged snapshot or prune errors
           annotations:
             summary: "zrepl logged errors in the last hour: a snapshot or prune failed. `journalctl -u zrepl | grep ERRO` on the host says which."
         - alert: NixosUpgradeNotCompleted
@@ -36,5 +39,6 @@ spec:
           labels:
             severity: warning
             instance: nixos-upgrade
+            summary: No NixOS auto-upgrade completed in 8d
           annotations:
             summary: "No weekly NixOS upgrade has finished in 8 days: it failed, or the host can't reach GitHub. `journalctl -u nixos-upgrade` on the host says which."

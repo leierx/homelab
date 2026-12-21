@@ -36,9 +36,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
+          "color": { "mode": "thresholds" },
           "mappings": [],
           "thresholds": {
             "mode": "absolute",
@@ -51,7 +49,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "gridPos": { "h": 4, "w": 5, "x": 0, "y": 0 },
       "id": 1,
       "options": {
         "colorMode": "value",
@@ -79,9 +77,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
+          "color": { "mode": "thresholds" },
           "mappings": [],
           "thresholds": {
             "mode": "absolute",
@@ -94,7 +90,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "gridPos": { "h": 4, "w": 5, "x": 5, "y": 0 },
       "id": 2,
       "options": {
         "colorMode": "value",
@@ -122,9 +118,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
+          "color": { "mode": "thresholds" },
           "mappings": [],
           "thresholds": {
             "mode": "absolute",
@@ -137,7 +131,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "gridPos": { "h": 4, "w": 5, "x": 10, "y": 0 },
       "id": 3,
       "options": {
         "colorMode": "value",
@@ -155,7 +149,7 @@
           "refId": "A"
         }
       ],
-      "title": "Distinct Alerts Fired in Range",
+      "title": "Distinct Alerts Fired",
       "type": "stat"
     },
     {
@@ -165,9 +159,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
+          "color": { "mode": "thresholds" },
           "mappings": [],
           "thresholds": {
             "mode": "absolute",
@@ -180,7 +172,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "gridPos": { "h": 4, "w": 4, "x": 15, "y": 0 },
       "id": 4,
       "options": {
         "colorMode": "value",
@@ -208,6 +200,61 @@
       },
       "fieldConfig": {
         "defaults": {
+          "color": { "mode": "thresholds" },
+          "decimals": 0,
+          "mappings": [
+            {
+              "options": {
+                "0": { "color": "green", "index": 0, "text": "OK" }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 5, "x": 19, "y": 0 },
+      "id": 10,
+      "links": [
+        {
+          "title": "Alertmanager SMTP logs",
+          "url": "/explore?left=%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22%7Bnamespace%3D%5C%22monitoring%5C%22%2C%20container%3D%5C%22alertmanager%5C%22%7D%20%7C%3D%20%5C%22Notify%5C%22%22%7D%5D%7D"
+        }
+      ],
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "mimir" },
+          "expr": "round(sum(increase(alertmanager_notifications_failed_total{receiver_name=~\"email|email-event\"}[24h]))) or vector(0)",
+          "instant": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Email Failures (24h)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "fieldConfig": {
+        "defaults": {
           "custom": {
             "align": "auto",
             "cellOptions": { "type": "auto" },
@@ -219,7 +266,7 @@
           {
             "matcher": { "id": "byName", "options": "Severity" },
             "properties": [
-              { "id": "custom.width", "value": 130 },
+              { "id": "custom.width", "value": 120 },
               { "id": "custom.cellOptions", "value": { "mode": "basic", "type": "color-background" } },
               {
                 "id": "mappings",
@@ -240,7 +287,7 @@
             "matcher": { "id": "byName", "options": "Active Since" },
             "properties": [
               { "id": "unit", "value": "dateTimeAsIso" },
-              { "id": "custom.width", "value": 190 }
+              { "id": "custom.width", "value": 180 }
             ]
           },
           {
@@ -270,7 +317,7 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "mimir" },
-          "expr": "(max by (severity, alertname, instance) (ALERTS_FOR_STATE{severity=~\"$severity\", alertname=~\"$alertname\"}) and on (severity, alertname, instance) max by (severity, alertname, instance) (ALERTS{alertstate=\"firing\", severity=~\"$severity\", alertname=~\"$alertname\"})) * 1000",
+          "expr": "(max by (severity, alertname, instance, summary) (ALERTS_FOR_STATE{severity=~\"$severity\", alertname=~\"$alertname\"}) and on (severity, alertname, instance, summary) max by (severity, alertname, instance, summary) (ALERTS{alertstate=\"firing\", severity=~\"$severity\", alertname=~\"$alertname\"})) * 1000",
           "format": "table",
           "instant": true,
           "refId": "A"
@@ -282,12 +329,13 @@
           "id": "organize",
           "options": {
             "excludeByName": { "Time": true },
-            "indexByName": { "severity": 0, "alertname": 1, "instance": 2, "Value": 3 },
+            "indexByName": { "severity": 0, "alertname": 1, "instance": 2, "summary": 3, "Value": 4 },
             "renameByName": {
               "Value": "Active Since",
               "alertname": "Alert",
               "instance": "Instance",
-              "severity": "Severity"
+              "severity": "Severity",
+              "summary": "Summary"
             }
           }
         }
@@ -312,7 +360,7 @@
           {
             "matcher": { "id": "byName", "options": "Severity" },
             "properties": [
-              { "id": "custom.width", "value": 130 },
+              { "id": "custom.width", "value": 120 },
               { "id": "custom.cellOptions", "value": { "mode": "basic", "type": "color-background" } },
               {
                 "id": "mappings",
@@ -333,21 +381,21 @@
             "matcher": { "id": "byName", "options": "Last Fired" },
             "properties": [
               { "id": "unit", "value": "dateTimeAsIso" },
-              { "id": "custom.width", "value": 185 }
+              { "id": "custom.width", "value": 180 }
             ]
           },
           {
             "matcher": { "id": "byName", "options": "First Fired" },
             "properties": [
               { "id": "unit", "value": "dateTimeAsIso" },
-              { "id": "custom.width", "value": 185 }
+              { "id": "custom.width", "value": 180 }
             ]
           },
           {
             "matcher": { "id": "byName", "options": "Firing Time" },
             "properties": [
               { "id": "unit", "value": "s" },
-              { "id": "custom.width", "value": 120 }
+              { "id": "custom.width", "value": 110 }
             ]
           },
           {
@@ -355,7 +403,7 @@
             "properties": [
               { "id": "unit", "value": "short" },
               { "id": "decimals", "value": 0 },
-              { "id": "custom.width", "value": 100 }
+              { "id": "custom.width", "value": 95 }
             ]
           },
           {
@@ -389,28 +437,28 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "mimir" },
-          "expr": "max by (severity, alertname, instance) (max_over_time((timestamp(ALERTS{alertstate=\"firing\", severity=~\"$severity\", alertname=~\"$alertname\"}))[$__range:5m])) * 1000",
+          "expr": "max by (severity, alertname, instance, summary) (max_over_time((timestamp(ALERTS{alertstate=\"firing\", severity=~\"$severity\", alertname=~\"$alertname\"}))[$__range:5m])) * 1000",
           "format": "table",
           "instant": true,
           "refId": "last"
         },
         {
           "datasource": { "type": "prometheus", "uid": "mimir" },
-          "expr": "min by (severity, alertname, instance) (min_over_time((timestamp(ALERTS{alertstate=\"firing\", severity=~\"$severity\", alertname=~\"$alertname\"}))[$__range:5m])) * 1000",
+          "expr": "min by (severity, alertname, instance, summary) (min_over_time((timestamp(ALERTS{alertstate=\"firing\", severity=~\"$severity\", alertname=~\"$alertname\"}))[$__range:5m])) * 1000",
           "format": "table",
           "instant": true,
           "refId": "first"
         },
         {
           "datasource": { "type": "prometheus", "uid": "mimir" },
-          "expr": "max by (severity, alertname, instance) (count_over_time(ALERTS{alertstate=\"firing\", severity=~\"$severity\", alertname=~\"$alertname\"}[$__range])) * 60",
+          "expr": "max by (severity, alertname, instance, summary) (count_over_time(ALERTS{alertstate=\"firing\", severity=~\"$severity\", alertname=~\"$alertname\"}[$__range])) * 60",
           "format": "table",
           "instant": true,
           "refId": "duration"
         },
         {
           "datasource": { "type": "prometheus", "uid": "mimir" },
-          "expr": "max by (severity, alertname, instance) (changes(ALERTS_FOR_STATE{severity=~\"$severity\", alertname=~\"$alertname\"}[$__range]) + 1) and on (severity, alertname, instance) max by (severity, alertname, instance) (max_over_time(ALERTS{alertstate=\"firing\", severity=~\"$severity\", alertname=~\"$alertname\"}[$__range]))",
+          "expr": "max by (severity, alertname, instance, summary) (changes(ALERTS_FOR_STATE{severity=~\"$severity\", alertname=~\"$alertname\"}[$__range]) + 1) and on (severity, alertname, instance, summary) max by (severity, alertname, instance, summary) (max_over_time(ALERTS{alertstate=\"firing\", severity=~\"$severity\", alertname=~\"$alertname\"}[$__range]))",
           "format": "table",
           "instant": true,
           "refId": "episodes"
@@ -427,10 +475,11 @@
               "severity": 0,
               "alertname": 1,
               "instance": 2,
-              "Value #last": 3,
-              "Value #first": 4,
-              "Value #duration": 5,
-              "Value #episodes": 6
+              "summary": 3,
+              "Value #last": 4,
+              "Value #first": 5,
+              "Value #duration": 6,
+              "Value #episodes": 7
             },
             "renameByName": {
               "Value #duration": "Firing Time",
@@ -439,7 +488,8 @@
               "Value #last": "Last Fired",
               "alertname": "Alert",
               "instance": "Instance",
-              "severity": "Severity"
+              "severity": "Severity",
+              "summary": "Summary"
             }
           }
         }
@@ -675,5 +725,5 @@
   "timezone": "browser",
   "title": "Alert History",
   "uid": "alert-history",
-  "version": 1
+  "version": 2
 }

@@ -14,5 +14,6 @@ spec:
           labels:
             severity: warning
             instance: '{{ $labels.instance }}/{{ $labels.name }}'
+            summary: Host systemd unit in failed state for 5m
           annotations:
             summary: A host systemd unit has been in the failed state for 5 minutes.

@@ -14,6 +14,7 @@ spec:
           labels:
             severity: critical
             instance: '{{ if $labels.instance }}{{ $labels.instance }}/{{ $labels.device }}{{ else }}smartctl-exporter{{ end }}'
+            summary: Disk failed SMART health assessment or stopped reporting
           annotations:
             summary: A disk failed its SMART health assessment (or smartctl-exporter stopped reporting); replace the disk.
         - alert: SmartDiskErrors
@@ -22,6 +23,7 @@ spec:
           labels:
             severity: warning
             instance: '{{ $labels.instance }}/{{ $labels.device }}'
+            summary: Disk reported bad sectors, defects, or SMART errors
           annotations:
             summary: A disk reports reallocated, pending or uncorrectable sectors, SCSI grown defects, NVMe media errors or a failed SMART self-test; scrub the pool and plan a replacement.
         - alert: SmartNvmeWarning
@@ -30,6 +32,7 @@ spec:
           labels:
             severity: critical
             instance: '{{ $labels.instance }}/{{ $labels.device }}'
+            summary: NVMe critical warning or low available spare
           annotations:
             summary: An NVMe controller raised its critical-warning flag or fell below its available-spare threshold.
         - alert: SmartDiskHot
@@ -38,5 +41,6 @@ spec:
           labels:
             severity: warning
             instance: '{{ $labels.instance }}/{{ $labels.device }}'
+            summary: Disk temperature over 55C for 15m
           annotations:
             summary: A disk has been over 55°C for 15 minutes; check fans and airflow.

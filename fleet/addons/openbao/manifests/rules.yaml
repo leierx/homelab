@@ -14,6 +14,7 @@ spec:
           labels:
             severity: critical
             instance: openbao
+            summary: OpenBao sealed or not reporting
           annotations:
             summary: 'OpenBao is sealed or not reporting: no secret can be read or generated.'
 ---
@@ -33,6 +34,7 @@ spec:
             severity: informational
             kind: event
             instance: openbao
+            summary: OpenBao admin role login used
           annotations:
             summary: Something logged in to OpenBao with the admin role (the bao CLI through kubectl exec, or a minted openbao-admin token).
         - alert: OpenBaoRootToken
@@ -41,5 +43,6 @@ spec:
             severity: critical
             kind: event
             instance: openbao
+            summary: Break-glass OpenBao root token generated or used
           annotations:
             summary: 'Break-glass in OpenBao: a root token was generated or used (just bao-root, or self-initialization on a fresh cluster).'

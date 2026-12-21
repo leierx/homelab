@@ -14,5 +14,6 @@ spec:
           labels:
             severity: warning
             instance: '{{ $labels.exported_namespace }}/{{ $labels.name }}'
+            summary: ExternalSecret or PushSecret not Ready for 15m
           annotations:
             summary: An ExternalSecret or PushSecret has not been Ready for 15 minutes.
