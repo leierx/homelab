@@ -1,6 +1,6 @@
 image:
   repository: quay.io/keycloak/keycloak
-  tag: 26.8.3
+  tag: 26.8.4
 hostname: ""
 # optional internal URL for the admin console and Admin API
 adminHostname: ""
