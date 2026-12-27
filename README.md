@@ -56,5 +56,5 @@ AGENTS.md       Instructions for coding agents
 renovate.json5  Renovate entry point, extending the presets in renovate/
 renovate/       Renovate presets: managers, review, schedule, nix, go, holds
 flake.nix       Nix flake for host, installer, and packages
-justfile        Workstation helpers: kubeconfig, bao, bao-root
+justfile        Workstation helpers: kubeconfig, bao, bao-root, silence, unsilence, silences
 ```

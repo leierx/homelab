@@ -52,3 +52,69 @@ bao-root:
     while (( ${#enc} % 4 )); do enc+="="; done
     mapfile -t e < <(base64 -d <<<"$enc" | od -An -v -tu1 | xargs -n1)
     for ((i = 0; i < ${#e[@]}; i++)); do printf "\\$(printf %03o $(( e[i] ^ $(printf %d "'${otp:i:1}") )))"; done; echo
+
+# create an Alertmanager silence via services/proxy, e.g. `just silence 30m "reason" alertname=KeycloakAdminEvent`
+[positional-arguments]
+silence duration comment +matchers:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    duration=$1 comment=$2; shift 2
+    [ -n "$comment" ] || { echo "comment must not be empty" >&2; exit 1; }
+    if [[ $duration =~ ^([0-9]+)([smh])$ ]] && (( BASH_REMATCH[1] > 0 )); then
+      n=${BASH_REMATCH[1]}
+      case ${BASH_REMATCH[2]} in
+        s) secs=$n ;;
+        m) secs=$((n * 60)) ;;
+        h) secs=$((n * 3600)) ;;
+      esac
+    else
+      echo "duration must be <N>s, <N>m, or <N>h (e.g. 30m, 1h)" >&2
+      exit 1
+    fi
+    now=$(date -u +%s)
+    starts=$(date -u -d "@$now" +%Y-%m-%dT%H:%M:%SZ)
+    ends=$(date -u -d "@$((now + secs))" +%Y-%m-%dT%H:%M:%SZ)
+    payload=$(jq -cn \
+      --arg startsAt "$starts" \
+      --arg endsAt "$ends" \
+      --arg createdBy "${SILENCE_BY:-agent}" \
+      --arg comment "$comment" \
+      '{
+        matchers: ($ARGS.positional | map(
+          if test("^[a-zA-Z_][a-zA-Z0-9_]*(=~|!~|!=|=).+$") then
+            capture("^(?<name>[a-zA-Z_][a-zA-Z0-9_]*)(?<op>=~|!~|!=|=)(?<value>.+)$")
+            | {name, value, isEqual: (.op == "=" or .op == "=~"), isRegex: (.op == "=~" or .op == "!~")}
+          else
+            error("invalid matcher (expected name[=|!=|=~|!~]value): \(.)")
+          end
+        )),
+        startsAt: $startsAt,
+        endsAt: $endsAt,
+        createdBy: $createdBy,
+        comment: $comment
+      }' --args "$@")
+    # kubectl create --raw hardcodes application/octet-stream, which Alertmanager v2 rejects with 415
+    log=$(mktemp)
+    kubectl proxy --port=0 >"$log" 2>&1 &
+    pid=$!
+    trap 'kill "$pid" 2>/dev/null || true; rm -f "$log"' EXIT
+    port=
+    for _ in $(seq 1 50); do
+      port=$(sed -n 's/.*127\.0\.0\.1:\([0-9]*\).*/\1/p' "$log" | head -n1)
+      [ -n "$port" ] && break
+      sleep 0.1
+    done
+    [ -n "$port" ] || { cat "$log" >&2; exit 1; }
+    curl -fsS -H 'Content-Type: application/json' -d "$payload" \
+      "http://127.0.0.1:$port/api/v1/namespaces/monitoring/services/alertmanager:9093/proxy/api/v2/silences" \
+      | jq -r .silenceID
+
+# expire an Alertmanager silence by ID
+[positional-arguments]
+unsilence id:
+    @kubectl delete --raw "/api/v1/namespaces/monitoring/services/alertmanager:9093/proxy/api/v2/silence/$1"
+
+# list active Alertmanager silences
+silences:
+    @kubectl get --raw "/api/v1/namespaces/monitoring/services/alertmanager:9093/proxy/api/v2/silences" \
+      | jq -r '.[] | select(.status.state == "active") | "\(.id)\t\(.endsAt)\t\(.createdBy)\t\(.matchers | map("\(.name)\(if .isEqual then (if .isRegex then "=~" else "=" end) else (if .isRegex then "!~" else "!=" end) end)\(.value)") | join(","))\t\(.comment)"'

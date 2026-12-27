@@ -160,7 +160,8 @@ alert name (`--alerts.per-alertname-limit`) and drops the rest, which raises
 `AlertmanagerAlertsLimited`.
 
 To stop repeats, silence the alert in Grafana (Alerting, Silences, with the
-`Alertmanager` datasource).
+`Alertmanager` datasource), or from a workstation with `just silence` /
+`just unsilence` / `just silences`.
 
 `AlertmanagerEmailFailing` (warning) fires when SMTP delivery fails; it reads
 `receiver_name`, which Alertmanager adds with
