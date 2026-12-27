@@ -20,7 +20,7 @@ spec:
                   containers:
                     - name: shutdown-manager
                       resources:
-                        limits: {memory: 64Mi}
+                        limits: {memory: 128Mi}
       envoyService:
         type: NodePort
         externalTrafficPolicy: Local
