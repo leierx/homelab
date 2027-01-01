@@ -106,6 +106,17 @@
     "2.no.pool.ntp.org"
     "3.no.pool.ntp.org"
   ];
+  # gate time-sync.target on NTP sync with a timeout so a skewed RTC is fixed before k3s starts without blocking offline boots
+  systemd.additionalUpstreamSystemUnits = [ "systemd-time-wait-sync.service" ];
+  systemd.services.systemd-time-wait-sync = {
+    wantedBy = [ "time-sync.target" ];
+    wants = [ "network-online.target" ];
+    after = [
+      "network-online.target"
+      "systemd-timesyncd.service"
+    ];
+    serviceConfig.TimeoutStartSec = "60s";
+  };
 
   documentation.enable = false;
   documentation.man.enable = false;

@@ -343,10 +343,16 @@ in
 
   systemd.tmpfiles.rules = [ "d /var/log/kubernetes 0700 root root -" ];
 
-  # tank must be imported before kubelet starts zfs-localpv pods
+  # tank must be imported before kubelet starts zfs-localpv pods, and NTP synced before k3s mints certs/SA tokens
   systemd.services.k3s = {
-    wants = [ "zfs-import.target" ];
-    after = [ "zfs-import.target" ];
+    wants = [
+      "zfs-import.target"
+      "time-sync.target"
+    ];
+    after = [
+      "zfs-import.target"
+      "time-sync.target"
+    ];
   };
 
   # above the kubelet's 280 s total, so logind never cuts its shutdown short
