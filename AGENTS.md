@@ -78,14 +78,19 @@ nix build --no-link .#nixosConfigurations.loft01.config.system.build.toplevel
 
 ## Silencing Alerts During Agent Work
 
-Silence expected alerts in Alertmanager before running live operations that
-will trip them (cluster maintenance, pod restarts, reboots, Keycloak realm
-changes, `just bao`, `kubectl exec`/`port-forward`, break-glass), so routine
-agent work does not fire alert emails or clutter active Alertmanager groups.
-Use `just` over the Kubernetes API proxy (`services/proxy`, which does not
-itself trigger `PodEnteredByPerson`):
+Check active alerts and silence expected alerts in Alertmanager **before**
+running any live operation that will fire or resolve them (cluster maintenance,
+pod restarts, `nixos-rebuild switch`, reboots, Keycloak realm changes,
+`just bao`, `kubectl exec`/`port-forward`, break-glass, or fixing workloads
+with already-firing alerts), so routine agent work does not fire alert or
+`[RESOLVED]` emails or clutter active Alertmanager groups. Use `just` over the
+Kubernetes API proxy (`services/proxy`, which does not itself trigger
+`PodEnteredByPerson`):
 
 ```sh
+# Check currently firing alerts first (silence them too before fixing if they would mail [RESOLVED])
+kubectl get --raw /api/v1/namespaces/monitoring/services/alertmanager:9093/proxy/api/v2/alerts | jq '.[].labels.alertname'
+
 # Create a narrowly scoped, time-bounded silence (prints silence ID)
 id=$(just silence 30m "reason for change" alertname=KeycloakAdminEvent)
 
@@ -97,6 +102,10 @@ just unsilence "$id"
 ```
 
 Rules for agent silences:
+
+- **Never skip before live fixes:** Even when fixing an already-firing critical
+  alert (e.g. restarting a stuck pod), silence those active `alertname`s first
+  so recovery does not send a burst of `[RESOLVED]` emails.
 
 - **Scope narrowly:** Always match specific `alertname` (exact or regex like
   `alertname=~"PodEnteredByPerson|OpenBaoAdminLogin"`), and add `namespace` or
