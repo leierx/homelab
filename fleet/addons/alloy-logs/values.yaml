@@ -12,6 +12,11 @@ alloy:
     extra: [{name: storage, mountPath: /tmp/alloy}]
   resources: {requests: {cpu: 50m, memory: 256Mi}, limits: {memory: 1Gi}}
   enableReporting: false
+  livenessProbe:
+    httpGet: {path: /-/healthy, port: 12345}
+    initialDelaySeconds: 120
+    periodSeconds: 30
+    failureThreshold: 6
 rbac: {create: false}
 controller: {volumes: {extra: [{name: storage, hostPath: {path: /var/lib/alloy-logs, type: DirectoryOrCreate}}]}}
 configReloader:

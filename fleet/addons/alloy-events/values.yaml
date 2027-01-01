@@ -14,6 +14,11 @@ alloy:
     extra: [{name: storage, mountPath: /tmp/alloy}]
   resources: {requests: {cpu: 20m, memory: 64Mi}, limits: {memory: 512Mi}}
   enableReporting: false
+  livenessProbe:
+    httpGet: {path: /-/healthy, port: 12345}
+    initialDelaySeconds: 120
+    periodSeconds: 30
+    failureThreshold: 6
 rbac: {create: false}
 controller: {type: deployment, replicas: 1, volumes: {extra: [{name: storage, emptyDir: {}}]}}
 configReloader:

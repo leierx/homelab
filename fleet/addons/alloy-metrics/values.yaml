@@ -14,6 +14,12 @@ alloy:
     extra: [{name: storage, mountPath: /tmp/alloy}]
   resources: {requests: {cpu: 100m, memory: 1Gi}, limits: {memory: 3Gi}}
   enableReporting: false
+  # /-/ready stays 200 when a component stops retrying (e.g. prometheus.operator.* after an API auth error at boot)
+  livenessProbe:
+    httpGet: {path: /-/healthy, port: 12345}
+    initialDelaySeconds: 120
+    periodSeconds: 30
+    failureThreshold: 6
 rbac: {create: false}
 controller: {type: statefulset, volumes: {extra: [{name: storage, emptyDir: {}}]}}
 configReloader:
